@@ -54,7 +54,7 @@ export function MapViewButton(props: MapViewProps) {
         <div
           role="dialog"
           aria-label={t.mapView.title}
-          className="nf-viewpop bg-deep/95 absolute bottom-full left-0 mb-2 w-[19rem] rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
+          className="nf-viewpop bg-deep/95 absolute bottom-full left-0 mb-2 max-h-[calc(100dvh-9rem)] w-[19rem] overflow-y-auto rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
         >
           <MapViewControls {...props} />
         </div>

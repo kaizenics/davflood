@@ -1,6 +1,11 @@
-import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
+import type {
+	ExpressionSpecification,
+	LayerSpecification,
+	StyleSpecification,
+} from "@maplibre/maplibre-gl-style-spec";
 
 import { CAMERA } from "./geo";
+import { hazardColorFor } from "./tiers";
 import { colorsFor } from "./tokens";
 
 /**
@@ -63,15 +68,47 @@ export const ESRI_IMAGERY =
 export const TERRAIN_EXAGGERATION = 1.3;
 
 /** Hillshade is the relief cue that survives even when the map is flat on. */
-export const HILLSHADE_EXAGGERATION = 0.55;
+export const HILLSHADE_EXAGGERATION = 0.3;
 
 export const SOURCE_BASEMAP = "openfreemap";
 export const SOURCE_TERRAIN = "terrain-dem";
 export const SOURCE_SATELLITE = "satellite";
-/** Hazard layers are inserted before this id so labels stay on top. */
-export const FIRST_LABEL_LAYER = "place-town";
+/**
+ * Individual buildings, each carrying the flood band it stands in.
+ *
+ * Filled at runtime from the basemap's own tiles (see buildings.ts in the web
+ * app), which merge every building of one height into a single shape and so
+ * cannot be coloured one by one as they arrive.
+ */
+export const SOURCE_BUILDINGS = "buildings";
+export const BUILDING_LAYER = "building";
+/** Below this the tiles only carry merged blocks, not buildings. */
+export const BUILDING_MIN_ZOOM = 14;
 
 export type BasemapKind = "dark" | "light" | "satellite";
+
+/** A building's colour: its flood band, or plain while the overlay is hidden. */
+export function buildingColor(
+	basemap: BasemapKind,
+	tinted: boolean,
+): string | ExpressionSpecification {
+	const theme = basemap === "light" ? "light" : "dark";
+	// pale over imagery: the dark theme's teal reads as vegetation there
+	const plain = basemap === "satellite" ? "#e3eaec" : colorsFor(theme).building;
+	if (!tinted) return plain;
+	const hazard = hazardColorFor(theme);
+	return [
+		"match",
+		["get", "hazard"],
+		"low",
+		hazard.low,
+		"medium",
+		hazard.medium,
+		"high",
+		hazard.high,
+		plain,
+	];
+}
 
 export type BuildStyleOptions = {
 	/** dark vector cartography, or aerial imagery */
@@ -82,6 +119,64 @@ export type BuildStyleOptions = {
 	/** hillshade reads well even when terrain meshing is off */
 	hillshade?: boolean;
 };
+
+/**
+ * Street names, and on the light map the landmarks people navigate by.
+ *
+ * Landmarks are light-only: that map is for finding your own street, the dark
+ * one is for reading the flood.
+ */
+function streetLabels(light: boolean): LayerSpecification[] {
+	const colors = colorsFor(light ? "light" : "dark");
+	const halo = { "text-halo-color": light ? "#ffffff" : colors.abyss, "text-halo-width": 1.5 };
+	const major = ["motorway", "trunk", "primary", "secondary"];
+
+	return [
+		{
+			id: "road-name",
+			type: "symbol",
+			source: SOURCE_BASEMAP,
+			"source-layer": "transportation_name",
+			minzoom: light ? 12.5 : 14,
+			filter: [
+				"in",
+				["get", "class"],
+				["literal", light ? [...major, "tertiary", "minor"] : major],
+			],
+			layout: {
+				"symbol-placement": "line",
+				"text-field": ["get", "name"],
+				"text-font": ["Noto Sans Regular"],
+				"text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 17, 13],
+			},
+			paint: { "text-color": colors.inkDim, ...halo },
+		},
+		...(light
+			? [
+					{
+						id: "landmark",
+						type: "symbol",
+						source: SOURCE_BASEMAP,
+						"source-layer": "poi",
+						minzoom: 13.5,
+						filter: ["in", ["get", "class"], ["literal", ["hospital", "school", "college"]]],
+						layout: {
+							"text-field": ["get", "name"],
+							"text-font": ["Noto Sans Bold"],
+							"text-size": 11,
+							"text-max-width": 8,
+							// a hospital wins the space when the two collide
+							"symbol-sort-key": ["match", ["get", "class"], "hospital", 0, 1],
+						},
+						paint: {
+							"text-color": ["match", ["get", "class"], "hospital", colors.tideDeep, "#3b55a5"],
+							...halo,
+						},
+					} as LayerSpecification,
+				]
+			: []),
+	];
+}
 
 export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecification {
 	const {
@@ -97,6 +192,19 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 	const light = basemap === "light";
 	// satellite keeps the dark chrome for labels/background behind the imagery
 	const colors = colorsFor(basemap === "light" ? "light" : "dark");
+
+	const buildings: LayerSpecification = {
+		id: BUILDING_LAYER,
+		type: "fill-extrusion",
+		source: SOURCE_BUILDINGS,
+		minzoom: BUILDING_MIN_ZOOM,
+		paint: {
+			"fill-extrusion-color": buildingColor(basemap, true),
+			"fill-extrusion-height": ["get", "height"],
+			"fill-extrusion-opacity": 0.95,
+			"fill-extrusion-vertical-gradient": true,
+		},
+	};
 
 	const style: StyleSpecification = {
 		version: 8,
@@ -131,12 +239,16 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				maxzoom: 19,
 				attribution: "Esri, Maxar, Earthstar Geographics",
 			},
+			[SOURCE_BUILDINGS]: {
+				type: "geojson",
+				data: { type: "FeatureCollection", features: [] },
+			},
 		},
 		layers: [
 			{
 				id: "background",
 				type: "background",
-				paint: { "background-color": colors.abyss },
+				paint: { "background-color": satellite ? colors.abyss : colors.land },
 			},
 
 			/* ---- land ---- */
@@ -145,7 +257,7 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				type: "fill",
 				source: SOURCE_BASEMAP,
 				"source-layer": "landcover",
-				paint: { "fill-color": colors.green, "fill-opacity": 0.35 },
+				paint: { "fill-color": colors.green, "fill-opacity": 0.7 },
 			},
 			{
 				id: "landuse-residential",
@@ -153,14 +265,14 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				source: SOURCE_BASEMAP,
 				"source-layer": "landuse",
 				filter: ["==", ["get", "class"], "residential"],
-				paint: { "fill-color": colors.land, "fill-opacity": 0.7 },
+				paint: { "fill-color": colors.landUrban },
 			},
 			{
 				id: "park",
 				type: "fill",
 				source: SOURCE_BASEMAP,
 				"source-layer": "park",
-				paint: { "fill-color": colors.green, "fill-opacity": 0.4 },
+				paint: { "fill-color": colors.green },
 			},
 
 			/* ---- water ---- */
@@ -200,8 +312,19 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				],
 				paint: {
 					"line-color": colors.roadCasing,
-					"line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.2, 18, 18],
-					"line-opacity": light ? 1 : 0.7,
+					"line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.6, 13, 4.4, 18, 26],
+				},
+			},
+			{
+				id: "road-minor-casing",
+				type: "line",
+				source: SOURCE_BASEMAP,
+				"source-layer": "transportation",
+				filter: ["in", ["get", "class"], ["literal", ["minor", "service"]]],
+				minzoom: 14,
+				paint: {
+					"line-color": colors.roadCasing,
+					"line-width": ["interpolate", ["linear"], ["zoom"], 14, 1.6, 18, 13],
 				},
 			},
 			{
@@ -213,7 +336,7 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				minzoom: 12,
 				paint: {
 					"line-color": colors.road,
-					"line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.4, 18, 6],
+					"line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.4, 14, 1, 18, 10],
 				},
 			},
 			{
@@ -223,8 +346,8 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				"source-layer": "transportation",
 				filter: ["in", ["get", "class"], ["literal", ["secondary", "tertiary"]]],
 				paint: {
-					"line-color": colors.road,
-					"line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 18, 10],
+					"line-color": colors.roadSecondary,
+					"line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 13, 2.2, 18, 18],
 				},
 			},
 			{
@@ -239,62 +362,16 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				],
 				paint: {
 					"line-color": colors.roadMajor,
-					"line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.8, 18, 14],
+					"line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.8, 13, 3.2, 18, 22],
 				},
 			},
 
-			/* ---- buildings, extruded so the 3D tilt has something to bite on ---- */
-			{
-				id: "building",
-				type: "fill-extrusion",
-				source: SOURCE_BASEMAP,
-				"source-layer": "building",
-				// OpenMapTiles serves buildings from z13 (generalised); starting
-				// here instead of 14 means the city already reads as a city when
-				// the camera drops toward street level
-				minzoom: 13,
-				paint: {
-					/**
-					 * Height-tinted: taller buildings shade lighter, as if catching
-					 * light the low roofs don't. This is what stops a town of
-					 * mostly-unmapped-height buildings looking like a tray of
-					 * identical boxes — the few real towers become landmarks you
-					 * can navigate by. The ramp shades are cartography, inline
-					 * like the sky colours, not UI tokens.
-					 */
-					"fill-extrusion-color": [
-						"interpolate",
-						["linear"],
-						["coalesce", ["get", "render_height"], 4],
-						4,
-						colors.building,
-						20,
-						light ? "#dde3e9" : "#232b35",
-						60,
-						light ? "#eef2f5" : "#3a4552",
-					],
-					"fill-extrusion-height": ["coalesce", ["get", "render_height"], 4],
-					"fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
-					// fade in across a zoom level rather than popping into
-					// existence at the threshold
-					"fill-extrusion-opacity": [
-						"interpolate",
-						["linear"],
-						["zoom"],
-						13,
-						0,
-						14.2,
-						0.85,
-					],
-					// walls darken toward the ground — the same cue that sells
-					// the hazard volumes
-					"fill-extrusion-vertical-gradient": true,
-				},
-			},
+			buildings,
 
 			/* ---- labels last so hazard fills sit underneath them ---- */
+			...(satellite ? [] : streetLabels(light)),
 			{
-				id: FIRST_LABEL_LAYER,
+				id: "place-town",
 				type: "symbol",
 				source: SOURCE_BASEMAP,
 				"source-layer": "place",
@@ -312,8 +389,8 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 					"text-letter-spacing": 0.08,
 				},
 				paint: {
-					"text-color": colors.inkDim,
-					"text-halo-color": colors.abyss,
+					"text-color": colors.ink,
+					"text-halo-color": light ? "#ffffff" : colors.abyss,
 					"text-halo-width": 1.4,
 				},
 			},
@@ -329,8 +406,8 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 					"text-max-width": 8,
 				},
 				paint: {
-					"text-color": colors.tideDeep,
-					"text-halo-color": colors.abyss,
+					"text-color": light ? colors.tideDeep : colors.inkDim,
+					"text-halo-color": light ? "#ffffff" : colors.abyss,
 					"text-halo-width": 1.2,
 				},
 			},
@@ -377,6 +454,7 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 				source: SOURCE_SATELLITE,
 				paint: { "raster-opacity": 1 },
 			},
+			buildings,
 			...labels,
 		];
 	}
@@ -410,7 +488,7 @@ export function buildBaseStyle(options: BuildStyleOptions = {}): StyleSpecificat
 					}
 				: {
 						"hillshade-shadow-color": "#000000",
-						"hillshade-highlight-color": colors.tideDeep,
+						"hillshade-highlight-color": colors.roadMajor,
 						"hillshade-exaggeration": HILLSHADE_EXAGGERATION,
 					},
 		});

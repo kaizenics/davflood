@@ -10,6 +10,8 @@ export type MapViewProps = {
   onBasemapChange: (b: "map" | "satellite") => void;
   showHazard: boolean;
   onShowHazardChange: (v: boolean) => void;
+  showBuildings: boolean;
+  onShowBuildingsChange: (v: boolean) => void;
   extrude: boolean;
   onExtrudeChange: (v: boolean) => void;
   showRain: boolean;
@@ -36,6 +38,8 @@ export function MapViewControls({
   onBasemapChange,
   showHazard,
   onShowHazardChange,
+  showBuildings,
+  onShowBuildingsChange,
   extrude,
   onExtrudeChange,
   showRain,
@@ -57,6 +61,8 @@ export function MapViewControls({
         onBasemapChange={onBasemapChange}
         showHazard={showHazard}
         onShowHazardChange={onShowHazardChange}
+        showBuildings={showBuildings}
+        onShowBuildingsChange={onShowBuildingsChange}
         extrude={extrude}
         onExtrudeChange={onExtrudeChange}
         showRain={showRain}

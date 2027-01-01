@@ -27,44 +27,124 @@ type Indexed = {
   /** [west, south, east, north] */
   bbox: [number, number, number, number];
   rings: Position[][];
+  feature: GeoJSON.Feature;
+  /** edges by the strip of latitude they cross, built on first use */
+  rows?: Map<number, number[]>;
 };
 
-/**
- * Bounding boxes for every polygon, built once per dataset.
- *
- * The search asks "is this point flooded" several hundred times, and each ask
- * would otherwise walk every ring of every polygon — thousands of them. The
- * box test rejects almost all of that for the cost of four comparisons.
- */
-const indexCache = new WeakMap<HazardCollection, Indexed[]>();
+/** ~55 m strips. */
+const ROW_DEG = 0.0005;
 
-function indexOf(fc: HazardCollection): Indexed[] {
+/**
+ * ringsContain, reading only the edges level with the point.
+ *
+ * The largest zones run to tens of thousands of edges, and walking all of them
+ * for every building froze the page for seconds. Counting crossings over every
+ * ring at once handles the holes: inside one is an even count.
+ */
+function contains(p: Indexed, lng: number, lat: number): boolean {
+  if (!p.rows) {
+    p.rows = new Map();
+    for (const ring of p.rings) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [ax = 0, ay = 0] = ring[i] ?? [];
+        const [bx = 0, by = 0] = ring[j] ?? [];
+        const last = Math.floor(Math.max(ay, by) / ROW_DEG);
+        for (let row = Math.floor(Math.min(ay, by) / ROW_DEG); row <= last; row++) {
+          const edges = p.rows.get(row);
+          if (edges) edges.push(ax, ay, bx, by);
+          else p.rows.set(row, [ax, ay, bx, by]);
+        }
+      }
+    }
+  }
+
+  const edges = p.rows.get(Math.floor(lat / ROW_DEG)) ?? [];
+  let inside = false;
+  for (let i = 0; i < edges.length; i += 4) {
+    const ax = edges[i]!;
+    const ay = edges[i + 1]!;
+    const bx = edges[i + 2]!;
+    const by = edges[i + 3]!;
+    if (ay > lat !== by > lat && lng < ((bx - ax) * (lat - ay)) / (by - ay) + ax) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** ~550 m: small enough to leave a few candidates, large enough to be cheap. */
+const CELL_DEG = 0.005;
+const cellKey = (cx: number, cy: number) => cx * 100_000 + cy;
+
+/**
+ * Every polygon filed under the grid cells its box touches, built once per
+ * dataset.
+ *
+ * Colouring the buildings on screen asks "what zone is this in" some twenty
+ * thousand times, against ten thousand polygons.
+ */
+const indexCache = new WeakMap<GeoJSON.FeatureCollection, Map<number, Indexed[]>>();
+
+function indexOf(fc: GeoJSON.FeatureCollection): Map<number, Indexed[]> {
   const hit = indexCache.get(fc);
   if (hit) return hit;
 
-  const built: Indexed[] = [];
-  for (const f of fc.features) {
-    const rings = f.geometry?.coordinates;
-    const outer = rings?.[0];
-    if (!rings || !outer?.length) continue;
+  const grid = new Map<number, Indexed[]>();
+  for (const feature of fc.features) {
+    const g = feature.geometry;
+    const polygons: Position[][][] =
+      g?.type === "Polygon"
+        ? [g.coordinates]
+        : g?.type === "MultiPolygon"
+          ? g.coordinates
+          : [];
+    for (const rings of polygons) {
+      const outer = rings[0];
+      if (!outer?.length) continue;
 
-    let w = Infinity;
-    let s = Infinity;
-    let e = -Infinity;
-    let n = -Infinity;
-    for (const p of outer) {
-      const x = p[0] ?? 0;
-      const y = p[1] ?? 0;
-      if (x < w) w = x;
-      if (x > e) e = x;
-      if (y < s) s = y;
-      if (y > n) n = y;
+      let w = Infinity;
+      let s = Infinity;
+      let e = -Infinity;
+      let n = -Infinity;
+      for (const p of outer) {
+        const x = p[0] ?? 0;
+        const y = p[1] ?? 0;
+        if (x < w) w = x;
+        if (x > e) e = x;
+        if (y < s) s = y;
+        if (y > n) n = y;
+      }
+      const entry: Indexed = { bbox: [w, s, e, n], rings, feature };
+      for (let cx = Math.floor(w / CELL_DEG); cx <= Math.floor(e / CELL_DEG); cx++) {
+        for (let cy = Math.floor(s / CELL_DEG); cy <= Math.floor(n / CELL_DEG); cy++) {
+          const key = cellKey(cx, cy);
+          const cell = grid.get(key);
+          if (cell) cell.push(entry);
+          else grid.set(key, [entry]);
+        }
+      }
     }
-    built.push({ bbox: [w, s, e, n], rings });
   }
 
-  indexCache.set(fc, built);
-  return built;
+  indexCache.set(fc, grid);
+  return grid;
+}
+
+/** Every feature containing this point, holes accounted for. */
+export function featuresAt(
+  fc: GeoJSON.FeatureCollection,
+  [lng, lat]: LngLat,
+): GeoJSON.Feature[] {
+  const cell = indexOf(fc).get(
+    cellKey(Math.floor(lng / CELL_DEG), Math.floor(lat / CELL_DEG)),
+  );
+  return (cell ?? [])
+    .filter((p) => {
+      const [w, s, e, n] = p.bbox;
+      return lng >= w && lng <= e && lat >= s && lat <= n && contains(p, lng, lat);
+    })
+    .map((p) => p.feature);
 }
 
 /** Ray casting, on one ring. */
@@ -86,24 +166,8 @@ function inRing(ring: Position[], lng: number, lat: number): boolean {
 }
 
 /** Is this point inside any modelled flood zone? */
-export function isFlooded(fc: HazardCollection, [lng, lat]: LngLat): boolean {
-  for (const poly of indexOf(fc)) {
-    const [w, s, e, n] = poly.bbox;
-    if (lng < w || lng > e || lat < s || lat > n) continue;
-    const outer = poly.rings[0];
-    if (!outer || !inRing(outer, lng, lat)) continue;
-    // a hole means the water goes round this bit, not over it
-    let inHole = false;
-    for (let i = 1; i < poly.rings.length; i++) {
-      const hole = poly.rings[i];
-      if (hole && inRing(hole, lng, lat)) {
-        inHole = true;
-        break;
-      }
-    }
-    if (!inHole) return true;
-  }
-  return false;
+export function isFlooded(fc: HazardCollection, at: LngLat): boolean {
+  return featuresAt(fc, at).length > 0;
 }
 
 /** Is this point inside these rings, holes accounted for? */

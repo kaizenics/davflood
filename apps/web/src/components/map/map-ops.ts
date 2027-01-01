@@ -10,7 +10,12 @@ import {
   boundaryLayers,
   hazardLayers,
 } from "@davflood/hazard/layers";
-import { SOURCE_TERRAIN, TERRAIN_EXAGGERATION } from "@davflood/hazard/style";
+import {
+  BUILDING_LAYER,
+  SOURCE_TERRAIN,
+  TERRAIN_EXAGGERATION,
+  buildingColor,
+} from "@davflood/hazard/style";
 import type { BasemapKind } from "@davflood/hazard/style";
 import type { LngLat } from "@davflood/hazard/geo";
 import { ringsContain, representativePoint } from "@davflood/hazard/safe-ground";
@@ -88,6 +93,20 @@ export function applyHazardVisibility(m: maplibregl.Map, visible: boolean) {
   }
 }
 
+/** Shown or not, and carrying the flood colours only while the overlay does. */
+export function applyBuildings(
+  m: maplibregl.Map,
+  opts: { basemap: BasemapKind; visible: boolean; tinted: boolean },
+) {
+  if (!m.getLayer(BUILDING_LAYER)) return;
+  m.setLayoutProperty(BUILDING_LAYER, "visibility", opts.visible ? "visible" : "none");
+  m.setPaintProperty(
+    BUILDING_LAYER,
+    "fill-extrusion-color",
+    buildingColor(opts.basemap, opts.tinted) as maplibregl.ExpressionSpecification,
+  );
+}
+
 /**
  * (Re)creates the hazard layers on top of the current style.
  *
@@ -98,7 +117,7 @@ export function applyHazardVisibility(m: maplibregl.Map, visible: boolean) {
  */
 export function rebuildHazardLayers(
   m: maplibregl.Map,
-  opts: { basemap: BasemapKind; extrude: boolean },
+  opts: { basemap: BasemapKind; extrude: boolean; buildings: boolean },
 ) {
   for (const id of ALL_HAZARD_LAYERS) {
     if (m.getLayer(id)) m.removeLayer(id);
@@ -109,9 +128,8 @@ export function rebuildHazardLayers(
     // what reads over imagery
     theme: opts.basemap === "light" ? "light" : "dark",
     extrude: opts.extrude,
+    buildings: opts.buildings,
   });
-  // labels stay on top when they exist; `place-town` may be absent in
-  // satellite mode
   const before = m.getLayer(HAZARD_BEFORE_ID) ? HAZARD_BEFORE_ID : undefined;
   for (const layer of layers) {
     m.addLayer(layer as maplibregl.LayerSpecification, before);
@@ -209,6 +227,6 @@ export function fillOpacityFor(basemap: BasemapKind): number {
    */
   if (basemap === "satellite") return 0.62;
   if (basemap === "light") return 0.58;
-  return 0.55;
+  return 0.7;
 }
 

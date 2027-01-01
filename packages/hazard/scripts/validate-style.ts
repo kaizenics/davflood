@@ -17,6 +17,7 @@ import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import {
 	barangayLayers,
 	boundaryLayers,
+	HAZARD_BEFORE_ID,
 	hazardLayers,
 	landslideLayers,
 	SOURCE_BARANGAYS,
@@ -24,6 +25,8 @@ import {
 	SOURCE_HAZARD,
 	SOURCE_LANDSLIDE,
 } from "../src/layers";
+import { zoneAt } from "../src/place";
+import { ringsContain } from "../src/safe-ground";
 import { buildBaseStyle } from "../src/style";
 import type { HazardCollection } from "../src/schema";
 
@@ -130,6 +133,25 @@ for (const basemap of ["dark", "light", "satellite"] as const) {
 	extruded.layers.push(...hazardLayers({ extrude: true }));
 	check(`${basemap} + extruded hazard layers`, extruded);
 }
+
+// a missing anchor puts the flood colours on top of every label
+for (const basemap of ["dark", "light", "satellite"] as const) {
+	if (buildBaseStyle({ basemap }).layers.some((l) => l.id === HAZARD_BEFORE_ID)) continue;
+	failed = true;
+	console.log(`  FAIL  ${basemap} has no "${HAZARD_BEFORE_ID}" layer`);
+}
+
+// the grid behind building colours has to agree with checking every polygon
+let wrong = 0;
+for (let i = 0; i < 400; i++) {
+	const at: [number, number] = [125.55 + (i % 20) * 0.006, 7.03 + Math.floor(i / 20) * 0.006];
+	const depths = hazard25.features
+		.filter((f) => ringsContain(f.geometry.coordinates, at[0], at[1]))
+		.map((f) => f.properties.depth_min);
+	if ((zoneAt(hazard25, at)?.depth_min ?? -1) !== Math.max(-1, ...depths)) wrong++;
+}
+if (wrong) failed = true;
+console.log(`  ${wrong ? "FAIL" : "OK  "}  zone lookup matches a full scan (${wrong} of 400 differ)`);
 
 if (failed) {
 	console.error("\nstyle validation FAILED");
