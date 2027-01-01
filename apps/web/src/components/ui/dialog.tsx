@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  *
  * The stock component paints itself with shadcn's neutral `background` /
  * `border` / `muted-foreground` scale. This app has its own dark-first palette
- * (`abyss`, `deep`, `hairline`, `ink`), so the classes are swapped rather than
+ * (`abyss`, `deep`, `lifted`, `ink`), so the classes are swapped rather than
  * dragging a second colour system in behind them. Structure, a11y wiring and
  * animation contract are unchanged.
  */
@@ -41,8 +41,8 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "nf-dialog border-hairline bg-deep fixed top-1/2 left-1/2 z-50",
-          "w-[calc(100vw-2rem)] max-w-xl rounded-2xl border shadow-2xl",
+          "nf-dialog bg-deep fixed top-1/2 left-1/2 z-50",
+          "w-[calc(100vw-2rem)] max-w-xl rounded-2xl shadow-2xl",
           "max-h-[calc(100dvh-2rem)] overflow-y-auto",
           className,
         )}

@@ -1,3 +1,4 @@
+import { barangayBySlug } from "@davflood/hazard/barangay";
 import { BARANGAYS_MAPPED } from "@davflood/hazard/barangays";
 import { footprintOf, formatArea } from "@davflood/hazard/footprint";
 import { CAMERA } from "@davflood/hazard/geo";
@@ -11,6 +12,7 @@ import { nearestEvacuation } from "@davflood/hazard/evacuation";
 import type { OutlookPlace } from "@davflood/hazard/outlook";
 import { zoneAt } from "@davflood/hazard/place";
 import { nearestSafeGround } from "@davflood/hazard/safe-ground";
+import { slugify } from "@davflood/hazard/slug";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -285,6 +287,12 @@ export function MapShell({ children }: { children: ReactNode }) {
     setGuide(null);
   }, [scenario]);
 
+  /* Picking a barangay is a new question, so it replaces a tapped zone. */
+  useEffect(() => {
+    setSelected(null);
+    setSelectedAt(null);
+  }, [b]);
+
   /* A line to a shelter for a zone you are no longer looking at is a line to
      nowhere, so it goes when the reading does. */
   useEffect(() => {
@@ -344,6 +352,9 @@ export function MapShell({ children }: { children: ReactNode }) {
     mapRef.current?.setPitch(p, animate);
   };
 
+  /* Null for a hand-edited `b` that names no barangay, which reads as the city. */
+  const barangay = (b && barangayBySlug(slugify(b))?.name) || null;
+
   /**
    * The reading, built once and placed twice.
    *
@@ -363,6 +374,7 @@ export function MapShell({ children }: { children: ReactNode }) {
       <FloodOutlook place={outlookPlace} scenario={scenario} />
       <ReadingSlot
         zone={selected}
+        barangay={barangay}
         at={selectedAt}
         onClose={() => {
           setSelected(null);
@@ -378,12 +390,20 @@ export function MapShell({ children }: { children: ReactNode }) {
         evacuation={evacuation}
         onShowEvacuation={evacuation ? showEvacuation : undefined}
       >
-        <CityReading
-          footprint={footprint}
-          scenario={activeScenario}
-          dimmed={!showHazard}
-        />
-        <p className="text-ink-dim bg-raised/50 border-hairline/50 mx-3 mb-3 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-[11.5px] leading-snug">
+        {barangay ? (
+          <BarangayCard
+            name={barangay}
+            scenario={scenario}
+            onClear={() => navigate({ to: "/", search: {}, replace: true })}
+          />
+        ) : (
+          <CityReading
+            footprint={footprint}
+            scenario={activeScenario}
+            dimmed={!showHazard}
+          />
+        )}
+        <p className="text-ink-dim bg-raised mx-3 mb-3 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] leading-snug">
           <span className="bg-tide/12 flex size-6 shrink-0 items-center justify-center rounded-md">
             <MousePointerClick
               className="text-tide size-3.5"
@@ -429,11 +449,11 @@ export function MapShell({ children }: { children: ReactNode }) {
         inert={immersive || undefined}
         className={cn(
           "nf-chrome-panel",
-          "border-hairline bg-abyss/95 lg:bg-abyss flex min-w-0 flex-col backdrop-blur-xl",
+          "bg-abyss/95 lg:bg-abyss flex min-w-0 flex-col backdrop-blur-xl",
           // `nf-sheet` owns position, height and the open/closed transform
           // below lg — see app.css for why that is hand-written CSS
           isMap ? "nf-sheet" : "absolute inset-0",
-          "lg:relative lg:inset-auto lg:h-full lg:w-[26rem] lg:border-r lg:backdrop-blur-none xl:w-[29rem]",
+          "lg:relative lg:inset-auto lg:h-full lg:w-[26rem] lg:backdrop-blur-none xl:w-[29rem]",
         )}
       >
         {/* The grab handle — and, collapsed, the only part of the panel on
@@ -447,7 +467,7 @@ export function MapShell({ children }: { children: ReactNode }) {
             className="flex h-[60px] w-full shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-1.5 px-5 active:cursor-grabbing lg:hidden"
           >
             <span
-              className="bg-hairline h-1 w-9 shrink-0 rounded-full"
+              className="bg-lifted h-1 w-9 shrink-0 rounded-full"
               aria-hidden="true"
             />
             <span className="flex w-full items-center gap-2">
@@ -491,21 +511,10 @@ export function MapShell({ children }: { children: ReactNode }) {
                 </p>
               )}
 
-              {/* What the model says about the barangay just picked — the
-                  reason someone who chose their barangay is here. */}
-              {b && (
-                <div className={CARD}>
-                  <BarangayCard
-                    /* Remount per barangay: replays the enter animation and
-                       clears the card's own `closing` state. */
-                    key={b}
-                    name={b}
-                    scenario={scenario}
-                    onClear={() =>
-                      navigate({ to: "/", search: {}, replace: true })
-                    }
-                  />
-                </div>
+              {/* On a phone a picked barangay is why the reader is here, so its
+                  reading leads instead of waiting in its usual place below. */}
+              {barangay && (
+                <div className={cn(CARD, "lg:hidden")}>{reading}</div>
               )}
 
               {/* The model's answer about your own house outranks everything
@@ -531,7 +540,9 @@ export function MapShell({ children }: { children: ReactNode }) {
 
               {/* ONE reading slot, two scales. Below lg only — from lg up the
                   same slot floats over the map. */}
-              <div className={cn(CARD, "lg:hidden")}>{reading}</div>
+              {!barangay && (
+                <div className={cn(CARD, "lg:hidden")}>{reading}</div>
+              )}
 
               {/* Renders nothing until CI has published a file, which is the
                   normal state on a fresh deploy. */}
@@ -542,13 +553,13 @@ export function MapShell({ children }: { children: ReactNode }) {
               {/* The two tools, side by side in one card: saving for offline
                   is the most useful thing here during a storm, and the
                   barangay search is the easy way in. */}
-              <div className={cn(CARD, "divide-hairline/70 divide-y [&>div]:px-4")}>
+              <div className={cn(CARD, "[&>div]:px-4")}>
                 <OfflinePanel />
                 <Link
                   to="/barangays"
-                  className="group hover:bg-raised/50 flex items-center gap-3 px-4 py-3.5 transition"
+                  className="group hover:bg-raised flex items-center gap-3 px-4 py-3.5 transition"
                 >
-                  <span className="bg-raised flex size-9 shrink-0 items-center justify-center rounded-xl">
+                  <span className="bg-raised group-hover:bg-lifted flex size-9 shrink-0 items-center justify-center rounded-xl">
                     <Search
                       className="text-ink-dim size-4"
                       aria-hidden="true"
@@ -645,7 +656,7 @@ export function MapShell({ children }: { children: ReactNode }) {
             <div
               data-hidden={immersive || undefined}
               inert={immersive || undefined}
-              className="nf-chrome nf-chrome-reading border-hairline/70 bg-deep/85 pointer-events-auto absolute top-4 left-4 z-10 hidden max-h-[calc(100%-2rem)] w-[22rem] overflow-x-hidden overflow-y-auto rounded-[22px] border shadow-[0_24px_64px_-24px_rgb(0_0_0/0.65)] ring-1 ring-white/[0.04] ring-inset backdrop-blur-2xl backdrop-saturate-150 lg:block"
+              className="nf-chrome nf-chrome-reading bg-deep/95 pointer-events-auto absolute top-4 left-4 z-10 hidden max-h-[calc(100%-2rem)] w-[22rem] overflow-x-hidden overflow-y-auto rounded-[22px] shadow-[0_24px_64px_-24px_rgb(0_0_0/0.65)] backdrop-blur-2xl backdrop-saturate-150 lg:block"
             >
               {reading}
             </div>
@@ -654,8 +665,9 @@ export function MapShell({ children }: { children: ReactNode }) {
           {/* Bottom-left, stacked: the reading floats top-left, the camera
               controls are top-right and the attribution is bottom-right, so
               this is the corner that is free. On a phone it anchors to the
-              top-left instead, where the reading is down in the sheet. */}
-          <div className="pointer-events-none absolute top-4 left-4 flex flex-col items-start gap-2 lg:top-auto lg:bottom-6">
+              top-left instead, where the reading is down in the sheet. Raised
+              off the edge because the credits run wide enough to reach it. */}
+          <div className="pointer-events-none absolute top-4 left-4 flex flex-col items-start gap-2 lg:top-auto lg:bottom-16">
             {/* The key stays available in map-only mode.
                 It is not chrome — it is what makes the colours on the map
                 mean anything, and the landslide one carries the caveat that
@@ -744,16 +756,13 @@ export function MapShell({ children }: { children: ReactNode }) {
 }
 
 /** The panel's one surface: every group is a card floating on the darker column. */
-const CARD = "bg-deep border-hairline/70 rounded-card overflow-hidden border";
+const CARD = "bg-deep rounded-card overflow-hidden";
 
 function SectionHeading({ title, note }: { title: string; note: string }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-ink-dim flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.14em] uppercase">
-        <span className="bg-tide size-1.5 rounded-full" aria-hidden="true" />
-        {title}
-      </h2>
-      <span className="text-ink-dim/80 text-[10.5px]">{note}</span>
+      <h2 className="text-ink text-[13px] font-semibold">{title}</h2>
+      <span className="text-ink-dim text-[11px]">{note}</span>
     </div>
   );
 }

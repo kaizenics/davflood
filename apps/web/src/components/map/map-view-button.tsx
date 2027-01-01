@@ -51,7 +51,7 @@ export function MapViewButton(props: MapViewProps) {
         <div
           role="dialog"
           aria-label="Map view"
-          className="nf-viewpop border-hairline bg-deep/95 absolute bottom-full left-0 mb-2 w-[19rem] rounded-2xl border p-4 shadow-2xl backdrop-blur-xl"
+          className="nf-viewpop bg-deep/95 absolute bottom-full left-0 mb-2 w-[19rem] rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
         >
           <MapViewControls {...props} />
         </div>
@@ -61,8 +61,8 @@ export function MapViewButton(props: MapViewProps) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`border-hairline rounded-pill flex items-center gap-2.5 border py-2 pr-3 pl-3 shadow-lg backdrop-blur transition ${
-          open ? "bg-raised text-ink" : "bg-abyss/90 text-ink hover:border-tide"
+        className={`rounded-pill flex items-center gap-2.5 py-2 pr-3 pl-3 shadow-lg backdrop-blur transition ${
+          open ? "bg-raised text-ink" : "bg-deep/95 text-ink hover:bg-raised"
         }`}
       >
         <SlidersHorizontal className="size-4 shrink-0" aria-hidden="true" />

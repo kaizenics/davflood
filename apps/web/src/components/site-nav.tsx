@@ -106,7 +106,7 @@ export function GithubMark() {
 }
 
 const ROUND_BUTTON =
-  "border-hairline/80 bg-deep text-ink-dim hover:text-ink hover:border-tide/60 flex size-8 shrink-0 items-center justify-center rounded-[10px] border transition active:scale-95";
+  "bg-deep text-ink-dim hover:text-ink hover:bg-lifted flex size-8 shrink-0 items-center justify-center rounded-[10px] transition active:scale-95";
 
 export function GithubLink() {
   return (
@@ -137,18 +137,15 @@ export function EmergencyLink() {
   return (
     <Link
       to="/emergency"
-      className="group border-haz-high/35 bg-haz-high/10 hover:bg-haz-high/16 mt-3 flex items-center gap-2.5 rounded-xl border py-2 pr-2 pl-2.5 transition"
-      activeProps={{ className: "!bg-haz-high/18" }}
+      className="bg-sos text-sos-ink mt-3 flex items-center gap-2.5 rounded-xl px-3.5 py-3 transition hover:brightness-110"
     >
-      <span className="bg-haz-high/15 flex size-6 shrink-0 items-center justify-center rounded-lg">
-        <Phone className="text-haz-high size-3.5" aria-hidden="true" />
-      </span>
-      <span className="text-ink text-[12.5px] font-semibold">
+      <Phone className="size-4 shrink-0" aria-hidden="true" />
+      <span className="text-[13px] font-semibold">
         {ui.emergencyHotlines}
       </span>
       <span
         data-numeric
-        className="bg-haz-high text-abyss ml-auto rounded-md px-2 py-0.5 text-[12px] font-bold tracking-wide"
+        className="ml-auto text-[17px] leading-none font-bold"
       >
         911
       </span>
@@ -230,7 +227,7 @@ function NavBlock() {
       </div>
 
       <nav aria-label="Main" className="mt-4">
-        <ul className="bg-raised/60 border-hairline/60 grid grid-cols-5 gap-0.5 rounded-xl border p-0.5">
+        <ul className="bg-deep grid grid-cols-5 gap-0.5 rounded-xl p-1">
           {NAV.map(({ to, short, label, exact }) => (
             <li key={to}>
               <Link
@@ -238,7 +235,7 @@ function NavBlock() {
                 aria-label={ui[label]}
                 activeOptions={{ exact }}
                 className="text-ink-dim hover:text-ink block rounded-[9px] py-1.5 text-center text-[11.5px] font-medium whitespace-nowrap transition"
-                activeProps={{ className: "!text-ink bg-deep font-semibold shadow-sm ring-1 ring-hairline/80" }}
+                activeProps={{ className: "!text-ink bg-lifted font-semibold" }}
               >
                 {ui[short]}
               </Link>
@@ -261,7 +258,7 @@ function NavBlock() {
  */
 export function SidebarNav() {
   return (
-    <div className="border-hairline/70 hidden shrink-0 border-b lg:block">
+    <div className="hidden shrink-0 lg:block">
       <NavBlock />
     </div>
   );

@@ -97,13 +97,13 @@ function DayDetail({
         </span>
         <span className="text-ink-dim pb-1 text-sm">mm expected</span>
         {band !== "none" && (
-          <span className="text-tide bg-tide/12 mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide">
-            {band.toUpperCase()}
+          <span className="text-tide bg-tide/12 mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize">
+            {band}
           </span>
         )}
       </div>
 
-      <dl className="border-hairline/60 mt-5 grid grid-cols-3 gap-px overflow-hidden border-y">
+      <dl className="mt-5 grid grid-cols-3 gap-2">
         <Stat
           icon={<TrendingUp className="size-3.5" aria-hidden="true" />}
           label="Peak hour"
@@ -141,7 +141,7 @@ function DayDetail({
             <RainAreaChart
               data={rainSeries}
               color={palette.tide}
-              gridColor={palette.hairline}
+              gridColor={palette.lifted}
               axisColor={palette.inkDim}
               unit="mm"
               highlightHour={peak && peak.precipitation > 0 ? peak.hour : null}
@@ -153,7 +153,7 @@ function DayDetail({
             <RainAreaChart
               data={chanceSeries}
               color={palette.inkDim}
-              gridColor={palette.hairline}
+              gridColor={palette.lifted}
               axisColor={palette.inkDim}
               unit="%"
               max={100}
@@ -166,9 +166,9 @@ function DayDetail({
             <summary className="text-ink-dim hover:text-ink cursor-pointer text-[11.5px] font-medium">
               View as a table
             </summary>
-            <div className="border-hairline/60 mt-2 max-h-48 overflow-y-auto rounded-lg border">
+            <div className="bg-raised mt-2 max-h-48 overflow-y-auto rounded-lg">
               <table className="w-full text-left text-[11.5px]">
-                <thead className="bg-raised/60 text-ink-dim sticky top-0">
+                <thead className="bg-lifted text-ink sticky top-0">
                   <tr>
                     <th scope="col" className="px-3 py-1.5 font-medium">Hour</th>
                     <th scope="col" className="px-3 py-1.5 font-medium">Rain</th>
@@ -177,7 +177,7 @@ function DayDetail({
                 </thead>
                 <tbody>
                   {day.hours.map((h) => (
-                    <tr key={h.time} className="border-hairline/40 border-t">
+                    <tr key={h.time}>
                       <td className="text-ink-dim px-3 py-1" data-numeric>
                         {formatHour(h.hour)}
                       </td>
@@ -200,7 +200,7 @@ function DayDetail({
         </p>
       )}
 
-      <p className="border-hairline/60 text-ink-dim mt-5 border-t pt-4 text-[11px] leading-relaxed">
+      <p className="text-ink-dim mt-6 text-[11px] leading-relaxed">
         Forecast from Open-Meteo. Rain is context, not a flood warning — heavy
         rain does not always flood, and flooding can happen without it. Follow
         PAGASA and your barangay DRRM office for advisories.
@@ -241,8 +241,8 @@ function Stat({
   sub: string;
 }) {
   return (
-    <div className="py-3">
-      <dt className="text-ink-dim flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] uppercase">
+    <div className="bg-raised rounded-xl p-3">
+      <dt className="text-ink-dim flex items-center gap-1.5 text-[11px] font-semibold">
         {icon}
         {label}
       </dt>

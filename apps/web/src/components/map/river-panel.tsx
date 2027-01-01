@@ -82,7 +82,7 @@ export function RiverDetail({ river }: { river: River }) {
           <h3 id="river-trend-heading" className="text-ink text-[11.5px] font-semibold">
             {view === "chart" ? ui.trendTitle : ui.channelTitle}
           </h3>
-          <div role="radiogroup" aria-label={ui.riverView} className="bg-raised/60 border-hairline/60 flex gap-0.5 rounded-lg border p-0.5">
+          <div role="radiogroup" aria-label={ui.riverView} className="bg-raised flex gap-0.5 rounded-lg p-0.5">
             {(["chart", "channel"] as const).map((v) => (
               <button
                 key={v}
@@ -91,7 +91,7 @@ export function RiverDetail({ river }: { river: River }) {
                 aria-checked={view === v}
                 onClick={() => setView(v)}
                 className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold transition ${
-                  view === v ? "bg-deep text-ink shadow-sm" : "text-ink-dim hover:text-ink"
+                  view === v ? "bg-lifted text-ink" : "text-ink-dim hover:text-ink"
                 }`}
               >
                 {v === "chart" ? ui.viewChart : ui.viewRiver}

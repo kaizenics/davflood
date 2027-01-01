@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#050a10",
-  "theme_color": "#050a10",
+  "background_color": "#031216",
+  "theme_color": "#031216",
   "categories": ["weather", "utilities", "navigation"],
   "lang": "en-PH",
   "icons": [

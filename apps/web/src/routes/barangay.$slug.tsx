@@ -85,7 +85,7 @@ function BarangayScreen() {
       </Link>
 
       <header>
-        <p className="text-tide text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+        <p className="text-tide text-[13px] font-semibold">
           Davao City
         </p>
         <h1 className="text-ink mt-2 text-[1.7rem] leading-[1.15] font-semibold tracking-tight text-balance">
@@ -104,11 +104,11 @@ function BarangayScreen() {
           How much floods, by storm size
         </h2>
 
-        <ul className="border-hairline/60 mt-4 flex flex-col border-t">
+        <ul className="mt-4 flex flex-col gap-2">
           {profile.scenarios.map((row) => (
             <li
               key={row.years}
-              className="border-hairline/60 flex items-baseline gap-3 border-b py-3.5"
+              className="bg-deep flex items-baseline gap-3 rounded-2xl p-4"
             >
               <span className="min-w-0 flex-1">
                 <span className="text-ink block text-[13.5px] font-semibold">
@@ -186,14 +186,14 @@ function BarangayScreen() {
       <div className="mt-8 flex flex-wrap gap-2">
         <Link
           to="/emergency"
-          className="border-haz-high/40 bg-haz-high/8 hover:bg-haz-high/14 rounded-pill flex items-center gap-1.5 border px-3 py-1.5 text-[12px] font-semibold transition"
+          className="bg-sos text-sos-ink rounded-pill flex items-center gap-1.5 px-3 hover:brightness-110 py-1.5 text-[12px] font-semibold transition"
         >
-          <Phone className="text-haz-high size-3.5" aria-hidden="true" />
+          <Phone className="size-3.5" aria-hidden="true" />
           Hotlines
         </Link>
       </div>
 
-      <footer className="border-hairline/60 text-ink-dim mt-9 border-t pt-4 text-[11.5px] leading-relaxed">
+      <footer className="text-ink-dim mt-9 text-[11.5px] leading-relaxed">
         <p>
           Modelled flood hazard from UP NOAH, measured over the polygons this
           app draws. It describes a storm of a given severity, not water on the

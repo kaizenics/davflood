@@ -21,7 +21,7 @@ export function ScenarioToggle({ value, onChange }: Props) {
     <div
       role="radiogroup"
       aria-label={ui.scenarioGroup}
-      className="bg-raised/60 border-hairline/60 flex w-full gap-0.5 rounded-xl border p-0.5"
+      className="bg-raised flex w-full gap-0.5 rounded-xl p-1"
     >
       {scenarios.map((s) => {
         const active = s.years === value;
@@ -35,13 +35,13 @@ export function ScenarioToggle({ value, onChange }: Props) {
             onClick={() => onChange(s.years)}
             className={`flex flex-1 flex-col items-center rounded-[9px] py-2 transition active:scale-[0.98] ${
               active
-                ? "bg-deep text-ink ring-tide/60 shadow-sm ring-1"
+                ? "bg-tide text-abyss"
                 : "text-ink-dim hover:text-ink"
             }`}
           >
             <span className="text-[12.5px] font-semibold">{fill(ui.stormYr, { n: s.years })}</span>
             <span
-              className={`text-[10px] ${active ? "text-tide" : "opacity-80"}`}
+              className={`text-[10px] ${active ? "" : "opacity-80"}`}
               data-numeric
             >
               {fill(ui.perYear, { p: s.annualChance })}

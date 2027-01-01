@@ -65,7 +65,7 @@ function EmergencyScreen() {
   return (
     <article className="px-5 py-7">
       <header>
-        <p className="text-haz-high text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+        <p className="text-haz-high text-[13px] font-semibold">
           {t.kicker}
         </p>
         <h1 className="text-ink mt-2.5 text-[1.7rem] leading-[1.15] font-semibold tracking-tight text-balance">
@@ -82,14 +82,14 @@ function EmergencyScreen() {
           without reading anything. */}
       <a
         href="tel:911"
-        className="border-haz-high/50 bg-haz-high/10 hover:bg-haz-high/15 mt-6 flex items-center gap-3.5 rounded-2xl border px-4 py-4 transition"
+        className="bg-sos text-sos-ink mt-6 flex items-center gap-3.5 rounded-2xl px-4 hover:brightness-110 py-4 transition"
       >
-        <Phone className="text-haz-high size-6 shrink-0" aria-hidden="true" />
+        <Phone className="size-6 shrink-0" aria-hidden="true" />
         <span className="min-w-0">
-          <span className="text-ink block text-[1.5rem] leading-none font-bold tracking-tight">
+          <span className="block text-[1.5rem] leading-none font-bold tracking-tight">
             911
           </span>
-          <span className="text-ink-dim mt-1 block text-[12px] leading-snug">
+          <span className="mt-1 block text-[12px] leading-snug">
             {t.dialBlurb}
           </span>
         </span>
@@ -101,7 +101,7 @@ function EmergencyScreen() {
       <button
         type="button"
         onClick={saveContacts}
-        className="border-hairline hover:border-tide hover:bg-raised/40 mt-3 flex w-full items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition"
+        className="bg-deep hover:bg-raised mt-2 flex w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition"
       >
         <ContactRound
           className="text-tide size-5 shrink-0"
@@ -122,11 +122,11 @@ function EmergencyScreen() {
           {t.offices}
         </h2>
 
-        <ul className="mt-4 flex flex-col gap-5">
+        <ul className="mt-4 flex flex-col gap-2">
           {EMERGENCY_CONTACTS.map((contact) => (
             <li
               key={contact.id}
-              className="border-hairline/60 rounded-2xl border p-4"
+              className="bg-deep rounded-2xl p-4"
             >
               <h3 className="text-ink text-[14px] leading-snug font-semibold text-balance">
                 {contact.name}
@@ -140,7 +140,7 @@ function EmergencyScreen() {
                   <li key={number.dial}>
                     <a
                       href={telHref(number)}
-                      className="hover:bg-raised/40 -mx-2 flex items-baseline gap-2.5 rounded-lg px-2 py-1 transition"
+                      className="hover:bg-raised -mx-2 flex items-baseline gap-2.5 rounded-lg px-2 py-1 transition"
                     >
                       <span
                         className="text-ink-dim w-12 shrink-0 text-[10.5px]"
@@ -223,15 +223,15 @@ function EmergencyScreen() {
         {/* The gap, stated before the list rather than after it. A reader who
             takes this list as complete and stops looking is the failure mode
             this whole page exists to prevent. */}
-        <p className="border-haz-med/45 bg-haz-med/10 text-ink mt-3 rounded-2xl border px-3.5 py-3 text-[12.5px] leading-relaxed">
+        <p className="bg-haz-med/15 text-ink mt-3 rounded-2xl px-3.5 py-3 text-[12.5px] leading-relaxed">
           {t.incompleteList}
         </p>
 
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="mt-4 flex flex-col gap-2">
           {OFFICIAL_CENTRES.map((centre) => (
             <li
               key={centre.name}
-              className="border-hairline/60 rounded-2xl border p-4"
+              className="bg-deep rounded-2xl p-4"
             >
               <h3 className="text-ink flex items-start gap-2 text-[14px] leading-snug font-semibold text-balance">
                 <Building2
@@ -266,7 +266,7 @@ function EmergencyScreen() {
         </ul>
       </section>
 
-      <footer className="border-hairline/60 text-ink-dim mt-10 border-t pt-4 text-[11.5px] leading-relaxed">
+      <footer className="text-ink-dim mt-10 text-[11.5px] leading-relaxed">
         <p>{fill(t.sourceNote, { date: VERIFIED_ON })}</p>
       </footer>
     </article>

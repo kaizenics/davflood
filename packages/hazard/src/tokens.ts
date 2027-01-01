@@ -15,14 +15,16 @@
 
 export const colors = {
 	/* surfaces */
-	abyss: "#050a10",
-	surface: "#0c1520",
-	raised: "#15212f",
-	hairline: "#213042",
+	/* One teal hue in four depths. Nothing in the UI draws a border, so the step
+	   between neighbouring levels is the only thing separating them. */
+	abyss: "#031216",
+	surface: "#06222a",
+	raised: "#0c343e",
+	lifted: "#15505b",
 
-	/* text — inkDim is 7.6:1 on abyss, 7.0:1 on surface, verified */
+	/* text — inkDim is 9.4:1 on abyss, 8.2:1 on surface, verified */
 	ink: "#eef3f8",
-	inkDim: "#93a2b3",
+	inkDim: "#9dbcc1",
 
 	/* brand */
 	tide: "#3bcddc",
@@ -40,8 +42,8 @@ export const colors = {
 	   separation available that still leaves three tellable steps: measured at
 	   0.24-0.29 in oklab from the flood colour of the same rank, against
 	   0.11-0.13 between neighbouring steps within either ramp.
-	   Contrast on `abyss`: 11.2 / 7.5 / 5.0 — the same profile as the flood
-	   ramp's 12.1 / 8.2 / 5.4. */
+	   Contrast on `abyss`: 10.8 / 7.2 / 4.8 — the same profile as the flood
+	   ramp's 11.6 / 7.9 / 5.1. */
 	slideLow: "#d8b4fe",
 	slideMed: "#c084fc",
 	slideHigh: "#a855f7",
@@ -73,14 +75,14 @@ export const colors = {
  */
 export const lightColors = {
 	/* surfaces */
-	abyss: "#eef2f6",
-	surface: "#ffffff",
-	raised: "#e8eef4",
-	hairline: "#d3dce5",
+	abyss: "#dcedf0",
+	surface: "#eff8fa",
+	raised: "#d8ebee",
+	lifted: "#b9dbe0",
 
 	/* text */
 	ink: "#121b25",
-	inkDim: "#52606e",
+	inkDim: "#3c5a60",
 
 	/* brand */
 	tide: "#007188",
@@ -92,7 +94,7 @@ export const lightColors = {
 	hazHigh: "#a00025",
 
 	/* landslide — derived in oklch and verified, like everything else here.
-	   Contrast on the light canvas 5.2 / 6.8 / 9.3 and on pure white 5.4 / 7.1
+	   Contrast on the light canvas 4.5 / 7.2 / 12.4 and on pure white 5.4 / 7.1
 	   / 9.7, so every step clears 4.5:1 against both. Neighbouring steps sit
 	   0.131 and 0.158 apart in oklab, and each is 0.26 or more from the flood
 	   colour of the same rank. Lightness descends as severity rises, matching

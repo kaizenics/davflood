@@ -74,7 +74,7 @@ export function RainAreaChart({
             </linearGradient>
           </defs>
 
-          {/* solid hairline, one shade off the surface — dashing reads as a
+          {/* solid line, one shade off the surface — dashing reads as a
               threshold or a projection when it is only a grid */}
           <CartesianGrid stroke={gridColor} vertical={false} />
           <XAxis
@@ -109,7 +109,7 @@ export function RainAreaChart({
               if (!active || !payload?.length) return null;
               const v = payload[0]?.value;
               return (
-                <div className="border-hairline bg-abyss rounded-lg border px-2.5 py-1.5 shadow-lg">
+                <div className="bg-lifted rounded-lg px-2.5 py-1.5 shadow-lg">
                   <p className="text-ink-dim text-[10px]">{String(label)}</p>
                   <p className="text-ink text-[13px] font-semibold" data-numeric>
                     {typeof v === "number" ? v.toFixed(unit === "%" ? 0 : 1) : "—"}

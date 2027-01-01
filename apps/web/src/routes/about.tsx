@@ -31,7 +31,7 @@ function AboutScreen() {
   return (
     <article className="px-5 py-7">
       {DATA_IS_PLACEHOLDER && (
-        <aside className="border-haz-med mb-8 border-l-2 pl-4">
+        <aside className="bg-haz-med/15 mb-8 rounded-2xl p-4">
           <p className="flex items-center gap-2">
             <Construction
               className="text-haz-med size-4 shrink-0"
@@ -51,7 +51,7 @@ function AboutScreen() {
       )}
 
       <header>
-        <p className="text-tide text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+        <p className="text-tide text-[13px] font-semibold">
           About
         </p>
         <h1 className="text-ink mt-2.5 text-[1.7rem] leading-[1.15] font-semibold tracking-tight text-balance">
@@ -77,14 +77,14 @@ function AboutScreen() {
 
         {/* Stacked, always. The two-column version needed 40rem and this
             column has 26. */}
-        <ul className="border-hairline/60 mt-5 flex flex-col border-t">
+        <ul className="mt-5 flex flex-col gap-2">
           {dataSources.map((source) => (
-            <li key={source.name} className="border-hairline/60 border-b">
+            <li key={source.name}>
               <a
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:bg-raised/30 -mx-3 flex flex-col gap-1 px-3 py-3.5 transition"
+                className="bg-deep hover:bg-raised flex flex-col gap-1 rounded-2xl p-4 transition"
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="text-ink inline-flex items-center gap-1 text-[14px] font-semibold">

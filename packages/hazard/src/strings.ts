@@ -144,6 +144,17 @@ const EN = {
     privacy: "Kept on this device only. DavFlood has no accounts and no server to send it to.",
   },
 
+  barangay: {
+    title: "Barangay",
+    clear: "Stop showing {name}",
+    /** follows a percentage set above it */
+    share: "of {name} floods in a {n}-year storm — about {km} km² of its {area} km², reaching {depth}.",
+    /** follows a km² figure, where there is no boundary to take a share of */
+    near: "of modelled flooding near {name} in a {n}-year storm, reaching {depth}. OpenStreetMap has no boundary for this barangay, so there is no area to take a share of.",
+    dry: "The {n}-year model does not flood {name}. That is the model's answer, not a promise — it says nothing about drainage failures or a storm larger than this one.",
+    everyStorm: "Every storm size",
+  },
+
   vcard: {
     save: "Save these numbers to your phone",
     blurb:
@@ -283,6 +294,7 @@ export type Strings = {
   };
   elevation: Record<keyof (typeof EN)["elevation"], string>;
   place: Record<keyof (typeof EN)["place"], string>;
+  barangay: Record<keyof (typeof EN)["barangay"], string>;
   vcard: Record<keyof (typeof EN)["vcard"], string>;
   locale: Record<keyof (typeof EN)["locale"], string>;
   ui: Record<keyof (typeof EN)["ui"], string>;
@@ -386,6 +398,15 @@ const CEB: Strings = {
     inFootprint: "Sa {years}-ka-tuig nga bagyo, ang modelo nagbutang sa imong dapit sa {depth}.",
     dry: "Ang {years}-ka-tuig nga modelo wala naglunop sa imong dapit. Modelo kini, dili saad: wala kini nag-ingon bahin sa dalan nga imong agian pagbiya.",
     privacy: "Gitipigan lamang niini nga device. Ang DavFlood walay account ug walay server nga padad-an niini.",
+  },
+
+  barangay: {
+    title: "Barangay",
+    clear: "Ayaw na ipakita ang {name}",
+    share: "sa {name} ang mabahaan sa {n} ka tuig nga bagyo — mga {km} km² sa {area} km² niini, moabot ug {depth}.",
+    near: "nga gimodelong baha duol sa {name} sa {n} ka tuig nga bagyo, moabot ug {depth}. Walay utlanan kini nga barangay sa OpenStreetMap, busa walay kinatibuk-ang gidak-on nga kuhaan ug porsyento.",
+    dry: "Ang {n} ka tuig nga modelo wala naglunop sa {name}. Tubag kini sa modelo, dili saad — wala kini nag-ingon bahin sa baradong kanal o sa bagyo nga mas kusog pa niini.",
+    everyStorm: "Tanang gidak-on sa bagyo",
   },
 
   vcard: {
@@ -613,6 +634,15 @@ const FIL: Strings = {
     inFootprint: "Sa {years}-taong bagyo, inilalagay ng modelo ang lugar mo sa {depth}.",
     dry: "Hindi binabaha ng {years}-taong modelo ang lugar mo. Modelo ito, hindi pangako: wala itong sinasabi tungkol sa daan na dadaanan mo palabas.",
     privacy: "Nasa device mo lang ito. Walang account ang DavFlood at walang server na pagpapadalhan nito.",
+  },
+
+  barangay: {
+    title: "Barangay",
+    clear: "Huwag nang ipakita ang {name}",
+    share: "ng {name} ang binabaha sa {n}-taong bagyo — mga {km} km² sa {area} km² nito, umaabot sa {depth}.",
+    near: "ng namodelong baha malapit sa {name} sa {n}-taong bagyo, umaabot sa {depth}. Walang hangganan ang barangay na ito sa OpenStreetMap, kaya walang kabuuang sukat na makukunan ng porsyento.",
+    dry: "Hindi binabaha ng {n}-taong modelo ang {name}. Sagot ito ng modelo, hindi pangako — wala itong sinasabi tungkol sa baradong kanal o sa bagyong mas malakas pa rito.",
+    everyStorm: "Lahat ng laki ng bagyo",
   },
 
   vcard: {

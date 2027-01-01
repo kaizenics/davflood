@@ -137,7 +137,7 @@ export function MapControls({
       </div>
 
       {notice && (
-        <p className="border-hairline bg-abyss/90 text-ink-dim max-w-44 rounded-lg border px-2.5 py-1.5 text-right text-[10px] backdrop-blur">
+        <p className="bg-deep/95 text-ink-dim max-w-44 rounded-lg px-2.5 py-1.5 text-right text-[10px] backdrop-blur">
           {notice}
         </p>
       )}
@@ -166,8 +166,8 @@ function ControlButton({
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={`border-hairline flex size-10 items-center justify-center rounded-full border shadow-lg backdrop-blur transition ${
-        active ? "bg-tide text-abyss" : "bg-abyss/90 text-ink hover:border-tide"
+      className={`flex size-10 items-center justify-center rounded-full shadow-lg backdrop-blur transition ${
+        active ? "bg-tide text-abyss" : "bg-deep/95 text-ink hover:bg-raised"
       }`}
     >
       {children}

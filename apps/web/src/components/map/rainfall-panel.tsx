@@ -96,9 +96,9 @@ export function RainDetail() {
                   between what the ground has taken and what is still coming
                   is the thing this panel could not show before. */}
               {past.length > 0 && (
-                <div className="border-hairline/60 mb-3 border-b pb-3">
+                <div className="mb-5">
                   <div className="text-ink-dim mb-1.5 flex items-baseline justify-between text-[10px]">
-                    <span className="font-semibold tracking-[0.1em] uppercase">
+                    <span className="text-[12px] font-semibold">
                       {fill(ui.lastDays, { n: past.length })}
                     </span>
                     <span data-numeric>
@@ -145,7 +145,7 @@ export function RainDetail() {
               )}
 
               <div className="text-ink-dim mb-2 flex items-baseline justify-between text-[10px]">
-                <span className="font-semibold tracking-[0.1em] uppercase">
+                <span className="text-[12px] font-semibold">
                   {ui.next4Days}
                 </span>
                 <span data-numeric>

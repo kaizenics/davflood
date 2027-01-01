@@ -59,7 +59,7 @@ export function OfflinePanel() {
           <button
             type="button"
             onClick={save}
-            className="border-hairline text-ink hover:border-tide rounded-pill flex shrink-0 items-center gap-1.5 border px-2.5 py-1 text-[11px] font-semibold transition"
+            className="bg-raised text-ink hover:bg-lifted rounded-pill flex shrink-0 items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition"
           >
             <Download className="size-3.5" aria-hidden="true" />
             {ui.save}

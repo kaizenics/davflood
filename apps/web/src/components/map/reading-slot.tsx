@@ -21,7 +21,9 @@ type Props = {
   onShowSafeGround?: (() => void) | undefined;
   evacuation?: NearestSite | null;
   onShowEvacuation?: (() => void) | undefined;
-  /** What the slot holds when nothing is selected — the city-wide reading. */
+  /** the barangay being read when no zone is selected; null for the whole city */
+  barangay?: string | null;
+  /** What the slot holds when nothing is selected — the city or a barangay. */
   children: ReactNode;
 };
 
@@ -45,6 +47,7 @@ export function ReadingSlot({
   onShowSafeGround,
   evacuation,
   onShowEvacuation,
+  barangay = null,
   children,
 }: Props) {
   const [shown, setShown] = useState(zone);
@@ -78,7 +81,7 @@ export function ReadingSlot({
        subtree, which restarts it from the first frame. Without it, tapping a
        second zone would swap the text with no motion at all. */
     <div
-      key={shown ? shown.zone_id : "city"}
+      key={shown ? shown.zone_id : (barangay ?? "city")}
       data-phase={phase}
       data-dir={dir}
       className="nf-reading"
@@ -93,6 +96,7 @@ export function ReadingSlot({
           onShowSafeGround={onShowSafeGround}
           evacuation={evacuation}
           onShowEvacuation={onShowEvacuation}
+          backTo={barangay}
         />
       ) : (
         children

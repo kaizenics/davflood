@@ -12,7 +12,6 @@ import { TriangleAlert } from "lucide-react";
 import { DraftNotice } from "@/components/locale-controls";
 import {
   hazardBg,
-  hazardBorder,
   hazardText,
   landslideBg,
   landslideText,
@@ -52,7 +51,7 @@ function LearnScreen() {
   return (
     <article className="px-5 py-7">
       <header>
-        <p className="text-tide text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+        <p className="text-tide text-[13px] font-semibold">
           Reference
         </p>
         <h1 className="text-ink mt-2.5 text-[1.7rem] leading-[1.15] font-semibold tracking-tight">
@@ -66,11 +65,11 @@ function LearnScreen() {
       </header>
 
       {/* hazard tiers — a colour rule per tier, not a tinted card per tier */}
-      <div className="mt-8 flex flex-col">
+      <div className="mt-8 flex flex-col gap-2">
         {hazardTiers.map((tier) => (
           <section
             key={tier.id}
-            className="border-hairline/60 border-t py-6 first:border-t-0 first:pt-0"
+            className="bg-deep rounded-2xl p-4"
           >
             <div className="flex items-baseline gap-2.5">
               <span
@@ -95,7 +94,7 @@ function LearnScreen() {
             </p>
 
             <p
-              className={`mt-3.5 border-l-2 pl-3.5 text-[13.5px] leading-relaxed ${hazardBorder[tier.id]}`}
+              className="bg-raised mt-3.5 rounded-xl p-3.5 text-[13.5px] leading-relaxed"
             >
               <span className="text-ink font-semibold">What to do. </span>
               <span className="text-ink-dim">{t.tiers[tier.id].action}</span>
@@ -131,11 +130,11 @@ function LearnScreen() {
           reading next to the rainfall panel rather than instead of it.
         </p>
 
-        <div className="mt-6 flex flex-col">
+        <div className="mt-6 flex flex-col gap-2">
           {landslideTiers.map((tier) => (
             <section
               key={tier.id}
-              className="border-hairline/60 border-t py-5 first:border-t-0 first:pt-0"
+              className="bg-deep rounded-2xl p-4"
             >
               <div className="flex items-baseline gap-2.5">
                 <span
@@ -158,7 +157,7 @@ function LearnScreen() {
 
               {/* NOAH's published ruling, quoted rather than paraphrased —
                   see packages/hazard/src/landslide.ts */}
-              <p className="border-hairline mt-3.5 border-l-2 pl-3.5 text-[13.5px] leading-relaxed">
+              <p className="bg-raised mt-3.5 rounded-xl p-3.5 text-[13.5px] leading-relaxed">
                 <span className="text-ink font-semibold">
                   What NOAH says about building here.{" "}
                 </span>
@@ -215,11 +214,11 @@ function LearnScreen() {
           Chance of at least one 100-year flood, assuming independent years.
         </p>
 
-        <dl className="border-hairline/60 mt-6 flex flex-col border-t">
+        <dl className="mt-6 flex flex-col gap-2">
           {scenarios.map((s) => (
             <div
               key={s.years}
-              className="border-hairline/60 grid gap-1 border-b py-3.5"
+              className="bg-deep grid gap-1 rounded-2xl p-4"
             >
               <dt className="text-tide text-[12.5px] font-semibold tracking-wide">
                 {s.label}
@@ -245,11 +244,11 @@ function LearnScreen() {
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight">
           Common questions
         </h2>
-        <dl className="mt-4 flex flex-col">
+        <dl className="mt-4 flex flex-col gap-2">
           {FAQ.map((item) => (
             <div
               key={item.question}
-              className="border-hairline/60 border-t py-4 first:border-t-0 first:pt-0"
+              className="bg-deep rounded-2xl p-4"
             >
               <dt className="text-ink text-[14px] leading-snug font-semibold text-balance">
                 {item.question}
@@ -262,7 +261,7 @@ function LearnScreen() {
         </dl>
       </section>
 
-      <aside className="border-haz-med mt-10 border-l-2 pl-4">
+      <aside className="bg-haz-med/15 mt-10 rounded-2xl p-4">
         <p className="flex items-start gap-2">
           <TriangleAlert
             className="text-haz-med mt-0.5 size-4 shrink-0"
