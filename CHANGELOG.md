@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.10.0](https://github.com/kaizenics/davflood/compare/v1.9.0...v1.10.0) (2027-01-01)
+
+
+### New
+
+* **i18n:** translate the header, map panel and Reports page ([6c40258](https://github.com/kaizenics/davflood/commit/6c4025810e4acf4819fbc6dea11be0e76000180a))
+* **i18n:** translate the rest of the app, and fix clipped chart labels ([7d0cd59](https://github.com/kaizenics/davflood/commit/7d0cd5903c881f8d8a59f4732c21ac7e277828dc))
+* **i18n:** translate the rest of the app, and fix clipped chart labels ([625b732](https://github.com/kaizenics/davflood/commit/625b73240a53bdbb51d69f9af5486dd8e3f2deab))
+* **i18n:** ui strings and localised news ages in Bisaya and Tagalog ([d093d04](https://github.com/kaizenics/davflood/commit/d093d04c9c6c011486ff334908ca70a2b2f4a690))
+* **locale:** language dropdown instead of a cycling button ([3787b49](https://github.com/kaizenics/davflood/commit/3787b49004d519a5870c177d417fecdd3f335c5b))
+* **map:** Tidal and street basemaps, with 3D buildings coloured by flood depth ([5ad0cc6](https://github.com/kaizenics/davflood/commit/5ad0cc6b3c72e257dcc327855e678397bec91a47))
+* **map:** Tidal and street basemaps, with 3D buildings coloured by flood depth ([c8241d8](https://github.com/kaizenics/davflood/commit/c8241d83fe971003a9a9a516602e1d21a4263d01))
+* **ui:** borderless Tidal redesign, with the barangay reading on the map ([284755c](https://github.com/kaizenics/davflood/commit/284755cc372edd652f46ba35553ac8803519a458))
+* **ui:** borderless Tidal redesign, with the barangay reading on the map ([a280410](https://github.com/kaizenics/davflood/commit/a280410b3a6573f1bb53931cb1074698790a61a6))
+
 ## [1.9.0](https://github.com/kaizenics/davflood/compare/v1.8.0...v1.9.0) (2026-10-25)
 
 
