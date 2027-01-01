@@ -1,3 +1,4 @@
+import { formatDate } from "@davflood/hazard/locale";
 import { soakBand } from "@davflood/hazard/rainfall";
 import { fill, type Strings } from "@davflood/hazard/strings";
 import {
@@ -256,11 +257,11 @@ function dayName(iso: string, tag: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime())
     ? "—"
-    : d.toLocaleDateString(tag, { weekday: "short" });
+    : formatDate(d, tag, { weekday: "short" });
 }
 
 
-/** The same WMO bands as describeWeather, in the reader's language. */
+/** WMO weather interpretation codes, in the reader's language. */
 export function weatherLabel(code: number, ui: Strings["ui"]): string {
   if (code === 0) return ui.weatherClear;
   if (code <= 3) return ui.weatherPartlyCloudy;
@@ -273,7 +274,7 @@ export function weatherLabel(code: number, ui: Strings["ui"]): string {
   return ui.weatherThunderstorm;
 }
 
-/** WMO weather interpretation codes — the same bands describeWeather uses. */
+/** The same bands as weatherLabel, as icons. */
 export function weatherIcon(code: number): LucideIcon {
   if (code === 0) return Sun;
   if (code <= 2) return CloudSun;

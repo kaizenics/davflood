@@ -39,9 +39,9 @@ export const CAMERA = {
 
 /** Named camera angles for the view control. Values are pitch in degrees. */
 export const PITCH_PRESETS = [
-	{ id: "top", label: "Top-down", pitch: 0 },
-	{ id: "tilted", label: "Tilted", pitch: 52 },
-	{ id: "street", label: "Street", pitch: 85 },
+	{ id: "top", pitch: 0 },
+	{ id: "tilted", pitch: 52 },
+	{ id: "street", pitch: 85 },
 ] as const;
 
 /** Offline pack extent — z14 is OpenFreeMap's max. */

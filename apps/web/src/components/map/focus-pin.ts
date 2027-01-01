@@ -23,6 +23,8 @@ const PIN_PATH = "M12 32c0 0 9-13.4 9-21a9 9 0 1 0-18 0c0 7.6 9 21 9 21Z";
 
 export function createFocusPin(opts: {
   name?: string;
+  /** what the × says to a screen reader */
+  clearLabel?: string;
   onClear?: () => void;
 }): HTMLElement {
   const root = document.createElement("div");
@@ -41,7 +43,7 @@ export function createFocusPin(opts: {
       const clear = document.createElement("button");
       clear.type = "button";
       clear.className = "nf-pin-clear";
-      clear.setAttribute("aria-label", `Clear the pin on ${opts.name}`);
+      clear.setAttribute("aria-label", opts.clearLabel ?? opts.name);
       clear.textContent = "×";
       clear.addEventListener("click", (e) => {
         // the map's own click handler sits on the canvas below this

@@ -52,3 +52,21 @@ export function localeMeta(id: Locale): LocaleMeta {
 export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "ceb" || value === "fil";
 }
+
+/**
+ * A date in the reader's language.
+ *
+ * Browsers mostly ship no Bisaya dates and would fall back to the device's
+ * language. Tagalog shares every name with it except Sunday.
+ */
+export function formatDate(
+  date: Date,
+  tag: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  if (!tag.startsWith("ceb")) return date.toLocaleDateString(tag, options);
+  return date
+    .toLocaleDateString("fil-PH", options)
+    .replace(/\bLinggo\b/, "Domingo")
+    .replace(/\bLin\b/, "Dom");
+}

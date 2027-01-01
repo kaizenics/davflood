@@ -65,7 +65,7 @@ export function ZonePanel({
 
   return (
     <section
-      aria-label={`Selected zone in Barangay ${zone.barangay}`}
+      aria-label={fill(t.zone.aria, { name: zone.barangay })}
       className="px-5 pt-4 pb-5"
     >
       <button
@@ -74,7 +74,7 @@ export function ZonePanel({
         className="text-ink-dim hover:text-ink -ml-1 flex items-center gap-1.5 rounded px-1 py-0.5 text-[11px] font-medium transition"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Back to {backTo ? `Brgy. ${backTo}` : "the whole city"}
+        {backTo ? fill(t.zone.backTo, { name: backTo }) : t.zone.backToCity}
       </button>
 
       <h2 className="text-ink mt-2 text-[15px] leading-snug font-semibold text-balance">
@@ -86,7 +86,7 @@ export function ZonePanel({
         className={`${hazardText[zone.hazard]} mt-3 text-[30px] leading-none font-semibold tracking-tight`}
         data-numeric
       >
-        {formatDepth(zone)}
+        {formatDepth(zone, t.zone.overDepth)}
       </p>
       <p
         className={`${hazardText[zone.hazard]} mt-1.5 text-[12.5px] font-semibold`}
@@ -95,8 +95,7 @@ export function ZonePanel({
       </p>
 
       <p className="text-ink-dim mt-1 text-[11px]">
-        In a {scenario.label} storm · {scenario.annualChance} chance in any
-        given year
+        {fill(t.zone.storm, { n: scenario.years, p: scenario.annualChance })}
       </p>
 
       {/* The one number on this panel a resident can check against what they
@@ -133,7 +132,7 @@ export function ZonePanel({
 
       <div className="bg-raised mt-4 rounded-xl p-3.5">
         <p className="text-ink text-[12.5px] leading-relaxed">
-          <span className="text-ink font-semibold">What to do: </span>
+          <span className="text-ink font-semibold">{t.zone.whatToDo}</span>{" "}
           {band.action}
         </p>
         {/* Right under the advice, not at the foot of the panel: this is the
@@ -150,8 +149,11 @@ export function ZonePanel({
         <div className="bg-raised mt-2 rounded-xl p-3.5">
           <div className="flex items-baseline gap-2">
             <p className="text-ink flex-1 text-[12.5px] leading-relaxed">
-              <span className="font-semibold">Out of the water: </span>
-              about {formatDistance(safeGround.meters)} {safeGround.direction}.
+              <span className="font-semibold">{t.zone.outOfWater}</span>{" "}
+              {fill(t.zone.outDistance, {
+                d: formatDistance(safeGround.meters),
+                dir: t.compass[safeGround.direction],
+              })}
             </p>
             {onShowSafeGround && (
               <button
@@ -160,13 +162,12 @@ export function ZonePanel({
                 className="bg-lifted text-ink hover:text-tide rounded-pill flex shrink-0 items-center gap-1 px-2 py-0.5 text-[10.5px] font-medium transition"
               >
                 <Navigation className="size-3" aria-hidden="true" />
-                Show
+                {t.zone.show}
               </button>
             )}
           </div>
           <p className="text-ink-dim mt-1.5 text-[10.5px] leading-relaxed">
-            Straight line to the nearest ground this scenario does not flood.
-            Higher ground may be further.
+            {t.zone.straightLine}
           </p>
         </div>
       )}
@@ -174,14 +175,17 @@ export function ZonePanel({
       {evacuation && (
         <div className="bg-raised mt-2 rounded-xl p-3.5">
           <p className="text-ink-dim text-[12px] font-semibold">
-            Somewhere to go
+            {t.zone.somewhere}
           </p>
           <p className="text-ink mt-1.5 text-[13px] leading-snug font-semibold text-balance">
             {evacuation.site.name}
           </p>
           <p className="text-ink-dim mt-0.5 text-[11px]" data-numeric>
-            {evacuation.site.kind} · {formatDistance(evacuation.meters)}{" "}
-            {evacuation.direction}
+            {t.siteKind[evacuation.site.kind]} ·{" "}
+            {fill(t.zone.away, {
+              d: formatDistance(evacuation.meters),
+              dir: t.compass[evacuation.direction],
+            })}
           </p>
 
           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -192,7 +196,7 @@ export function ZonePanel({
                 className="bg-lifted text-ink hover:text-tide rounded-pill flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition"
               >
                 <MapPin className="size-3.5" aria-hidden="true" />
-                Show on map
+                {t.place.show}
               </button>
             )}
             <a
@@ -202,15 +206,12 @@ export function ZonePanel({
               className="bg-tide text-abyss rounded-pill flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition hover:opacity-90"
             >
               <Navigation className="size-3.5" aria-hidden="true" />
-              Directions
+              {t.zone.directions}
             </a>
           </div>
 
           <p className="text-ink-dim mt-2.5 text-[10.5px] leading-relaxed">
-            A public building on ground this scenario does not flood — not a
-            designated evacuation centre. Directions open Google Maps
-            {at ? " walking from the spot you tapped" : ""}, which does not
-            know which roads are flooded.
+            {at ? t.zone.siteNoteWalking : t.zone.siteNote}
           </p>
           {/* The sentence above admits what this app cannot know. This is the
               link to the people who do — without it, the admission is a dead
@@ -224,7 +225,7 @@ export function ZonePanel({
               aria-hidden="true"
             />
             <span className="text-[11px] font-semibold">
-              Hotlines &amp; official centres
+              {t.zone.hotlines}
             </span>
             <span
               data-numeric

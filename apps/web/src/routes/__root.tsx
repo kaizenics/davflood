@@ -15,6 +15,7 @@ import { registerServiceWorker } from "@/lib/offline";
 import { seo, siteJsonLd } from "@/lib/seo";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import appCss from "@/styles/app.css?url";
+import { useStrings } from "@/lib/locale";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -113,17 +114,18 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const { app: t } = useStrings();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <p className="text-ink text-xl font-semibold">This page is underwater.</p>
+      <p className="text-ink text-xl font-semibold">{t.notFoundTitle}</p>
       <p className="text-ink-dim text-sm">
-        That link doesn&apos;t lead anywhere. The map still does.
+        {t.notFoundBody}
       </p>
       <a
         href="/"
         className="bg-tide text-abyss rounded-pill mt-2 px-5 py-2.5 text-sm font-semibold"
       >
-        Back to the map
+        {t.backToMap}
       </a>
     </div>
   );

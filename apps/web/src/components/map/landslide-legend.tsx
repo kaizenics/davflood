@@ -1,8 +1,9 @@
 import {
-  LANDSLIDE_CAVEAT,
   landslideColorFor,
   landslideTiers,
 } from "@davflood/hazard/landslide";
+
+import { useStrings } from "@/lib/locale";
 
 type Props = {
   theme: "dark" | "light";
@@ -26,17 +27,18 @@ type Props = {
  * of a slope, not a forecast that it will fail.
  */
 export function LandslideLegend({ theme, loading = false }: Props) {
+  const { legend: t, landslideRule, mapView } = useStrings();
   const colors = landslideColorFor(theme);
 
   return (
     <div className="bg-deep/95 pointer-events-none w-full rounded-xl p-3 shadow-lg backdrop-blur">
       <p className="text-ink text-[11px] font-semibold">
-        Landslide susceptibility
+        {mapView.landslide}
       </p>
 
       {loading ? (
         <p className="text-ink-dim mt-1.5 text-[10.5px] leading-relaxed">
-          Loading the slope model…
+          {t.slopeLoading}
         </p>
       ) : (
         <ul className="mt-2 space-y-1.5">
@@ -49,11 +51,11 @@ export function LandslideLegend({ theme, loading = false }: Props) {
               />
               <span className="min-w-0">
                 <span className="text-ink block text-[10.5px] font-medium">
-                  {tier.label}
+                  {t[tier.id]}
                 </span>
                 {/* NOAH's wording, quoted — see landslide.ts */}
                 <span className="text-ink-dim block text-[10px] leading-snug">
-                  {tier.guidance}
+                  {landslideRule[tier.id]}
                 </span>
               </span>
             </li>
@@ -62,7 +64,7 @@ export function LandslideLegend({ theme, loading = false }: Props) {
       )}
 
       <p className="text-ink-dim mt-2.5 text-[9.5px] leading-relaxed">
-        {LANDSLIDE_CAVEAT}
+        {t.landslideCaveat}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { formatDate } from "@davflood/hazard/locale";
 import { RIVER_NORMAL } from "@davflood/hazard/river";
 import type { River } from "@davflood/hazard/river";
 import { colorsFor } from "@davflood/hazard/tokens";
@@ -127,5 +128,5 @@ function weekday(iso: string, tag: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleDateString(tag, { weekday: "long" });
+    : formatDate(d, tag, { weekday: "long" });
 }

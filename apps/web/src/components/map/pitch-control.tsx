@@ -1,5 +1,9 @@
 import { PITCH_PRESETS } from "@davflood/hazard/geo";
 
+import { fill } from "@davflood/hazard/strings";
+
+import { useStrings } from "@/lib/locale";
+
 type Props = {
   /** current camera pitch in degrees, kept in sync with drag gestures */
   pitch: number;
@@ -19,6 +23,7 @@ const MAX = 85;
  * between a 3D map and a 2D map that secretly has a 3D mode.
  */
 export function PitchControl({ pitch, onPitchChange }: Props) {
+  const { mapView: t } = useStrings();
   // which preset the current pitch is sitting on, if any (± a nudge)
   const active = PITCH_PRESETS.find((p) => Math.abs(p.pitch - pitch) < 3)?.id;
 
@@ -37,7 +42,7 @@ export function PitchControl({ pitch, onPitchChange }: Props) {
                 : "text-ink-dim hover:text-ink"
             }`}
           >
-            {preset.label}
+            {t[preset.id]}
           </button>
         ))}
       </div>
@@ -53,8 +58,8 @@ export function PitchControl({ pitch, onPitchChange }: Props) {
           step={1}
           value={Math.round(pitch)}
           onChange={(e) => onPitchChange(Number(e.target.value), false)}
-          aria-label="View angle in degrees, from top-down to street level"
-          aria-valuetext={`${Math.round(pitch)} degrees`}
+          aria-label={t.angleAria}
+          aria-valuetext={fill(t.degrees, { n: Math.round(pitch) })}
           className="accent-tide h-1 min-w-0 flex-1 cursor-ew-resize"
         />
         <span className="text-ink-dim text-[10px]" aria-hidden="true">

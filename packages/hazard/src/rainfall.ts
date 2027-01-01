@@ -249,19 +249,6 @@ export async function fetchRainfall(
 	return parseRainfall(await res.json());
 }
 
-/** WMO weather interpretation codes, trimmed to what matters here. */
-export function describeWeather(code: number): string {
-	if (code === 0) return "Clear";
-	if (code <= 3) return "Partly cloudy";
-	if (code <= 48) return "Fog";
-	if (code <= 57) return "Drizzle";
-	if (code <= 67) return "Rain";
-	if (code <= 77) return "Showers";
-	if (code <= 82) return "Heavy showers";
-	if (code <= 86) return "Squalls";
-	return "Thunderstorm";
-}
-
 /**
  * Editorial banding for the rainfall panel. Deliberately NOT the hazard
  * colours — rain volume is not flood hazard, and conflating them would be

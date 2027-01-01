@@ -7,6 +7,8 @@ import {
   type MapViewProps,
 } from "@/components/map/map-view-controls";
 
+import { useStrings } from "@/lib/locale";
+
 /**
  * "Map view", as a control on the map itself.
  *
@@ -24,6 +26,7 @@ import {
  */
 export function MapViewButton(props: MapViewProps) {
   const [open, setOpen] = useState(false);
+  const t = useStrings();
   const root = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function MapViewButton(props: MapViewProps) {
       {open && (
         <div
           role="dialog"
-          aria-label="Map view"
+          aria-label={t.mapView.title}
           className="nf-viewpop bg-deep/95 absolute bottom-full left-0 mb-2 w-[19rem] rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
         >
           <MapViewControls {...props} />
@@ -68,10 +71,10 @@ export function MapViewButton(props: MapViewProps) {
         <SlidersHorizontal className="size-4 shrink-0" aria-hidden="true" />
         <span className="text-left">
           <span className="block text-[12.5px] leading-tight font-semibold">
-            Map view
+            {t.mapView.title}
           </span>
           <span className="text-ink-dim block text-[10.5px] leading-tight" data-numeric>
-            {mapViewSummary(props)}
+            {mapViewSummary(props, t)}
           </span>
         </span>
         <ChevronUp

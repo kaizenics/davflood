@@ -1,12 +1,11 @@
-import { FAQ, faqJsonLd } from "@davflood/hazard/faq";
+import { faqJsonLd } from "@davflood/hazard/faq";
 import { chanceOver, scenarios } from "@davflood/hazard/scenarios";
-import {
-  LANDSLIDE_CAVEAT,
-  landslideTiers,
-} from "@davflood/hazard/landslide";
+import { landslideTiers } from "@davflood/hazard/landslide";
 import { hazardTiers } from "@davflood/hazard/tiers";
 import { seo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
+import { PAGE_STRINGS } from "@davflood/hazard/page-strings";
+import { fill } from "@davflood/hazard/strings";
 import { TriangleAlert } from "lucide-react";
 
 import { DraftNotice } from "@/components/locale-controls";
@@ -16,7 +15,7 @@ import {
   landslideBg,
   landslideText,
 } from "@/lib/hazard-classes";
-import { useStrings } from "@/lib/locale";
+import { useLocale } from "@/lib/locale";
 
 export const Route = createFileRoute("/learn")({
   head: () => ({
@@ -46,20 +45,27 @@ function LearnScreen() {
   /* The bands are the page. Their wording is the thing worth translating
      first, and the thing worth warning about when the translation is a
      draft — see components/locale-controls.tsx. */
-  const t = useStrings();
+  const { locale, strings: t } = useLocale();
+  const { learn: p, faq } = PAGE_STRINGS[locale];
+  const depths = { low: p.depthLow, medium: p.depthMedium, high: p.depthHigh };
+  const slides = {
+    low: { name: p.slideNameLow, human: p.slideLow },
+    medium: { name: p.slideNameMedium, human: p.slideMedium },
+    high: { name: p.slideNameHigh, human: p.slideHigh },
+  };
+  const blurbs = { 5: p.blurb5, 25: p.blurb25, 100: p.blurb100 };
 
   return (
     <article className="px-5 py-7">
       <header>
         <p className="text-tide text-[13px] font-semibold">
-          Reference
+          {p.kicker}
         </p>
         <h1 className="text-ink mt-2.5 text-[1.7rem] leading-[1.15] font-semibold tracking-tight">
-          What the colours mean
+          {p.title}
         </h1>
         <p className="text-ink-dim mt-3.5 text-[14.5px] leading-relaxed">
-          A colour is only useful if you know what it costs you. Here is each
-          hazard level in metres, in furniture, and in decisions.
+          {p.intro}
         </p>
         <DraftNotice />
       </header>
@@ -79,10 +85,10 @@ function LearnScreen() {
               <h2
                 className={`text-[1.05rem] font-semibold tracking-tight ${hazardText[tier.id]}`}
               >
-                {tier.label}
+                {t.legend[tier.id]}
               </h2>
               <span className="text-ink-dim text-[12.5px]" data-numeric>
-                {tier.depth}
+                {depths[tier.id]}
               </span>
             </div>
 
@@ -96,7 +102,7 @@ function LearnScreen() {
             <p
               className="bg-raised mt-3.5 rounded-xl p-3.5 text-[13.5px] leading-relaxed"
             >
-              <span className="text-ink font-semibold">What to do. </span>
+              <span className="text-ink font-semibold">{t.zone.whatToDo}</span>{" "}
               <span className="text-ink-dim">{t.tiers[tier.id].action}</span>
             </p>
           </section>
@@ -112,22 +118,13 @@ function LearnScreen() {
           "medium" means the same thing in both. */}
       <section className="mt-12">
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight text-balance">
-          The other hazard: slopes, not water
+          {p.slopes}
         </h2>
         <p className="text-ink-dim mt-3 text-[13.5px] leading-relaxed">
-          Most of Davao City by area is mountain — Marilog, Paquibato, Baguio,
-          upper Tugbok. The flood model barely touches that ground, and a blank
-          map there is not an all-clear; it is the wrong hazard for the
-          terrain. What threatens those barangays is the slope itself. Switch
-          on <span className="text-ink font-medium">Landslide susceptibility</span>{" "}
-          in the map&apos;s layer controls to see it.
+          {p.slopes1}
         </p>
         <p className="text-ink-dim mt-3 text-[13.5px] leading-relaxed">
-          It works differently from the flood layer in one way worth
-          understanding: there is no storm size and no return period. A slope
-          is susceptible or it is not, on a dry day as much as a wet one. Heavy
-          rain is what triggers failure, which is why this layer is worth
-          reading next to the rainfall panel rather than instead of it.
+          {p.slopes2}
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
@@ -144,43 +141,41 @@ function LearnScreen() {
                 <h3
                   className={`text-[1.05rem] font-semibold tracking-tight ${landslideText[tier.id]}`}
                 >
-                  {tier.label}
+                  {t.legend[tier.id]}
                 </h3>
               </div>
 
               <p className="text-ink mt-2 text-[14px] font-medium">
-                {tier.name}
+                {slides[tier.id].name}
               </p>
               <p className="text-ink-dim mt-2.5 text-[13.5px] leading-relaxed">
-                {tier.human}
+                {slides[tier.id].human}
               </p>
 
               {/* NOAH's published ruling, quoted rather than paraphrased —
                   see packages/hazard/src/landslide.ts */}
               <p className="bg-raised mt-3.5 rounded-xl p-3.5 text-[13.5px] leading-relaxed">
                 <span className="text-ink font-semibold">
-                  What NOAH says about building here.{" "}
+                  {p.noahSays}{" "}
                 </span>
-                <span className="text-ink-dim">{tier.guidance}</span>
+                <span className="text-ink-dim">{t.landslideRule[tier.id]}</span>
               </p>
             </section>
           ))}
         </div>
 
         <p className="text-ink-dim mt-5 text-[12px] leading-relaxed">
-          {LANDSLIDE_CAVEAT}
+          {t.legend.landslideCaveat}
         </p>
       </section>
 
       {/* ---- return periods ---- */}
       <section className="mt-12">
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight text-balance">
-          A “100-year flood” is not a once-a-century flood
+          {p.century}
         </h2>
         <p className="text-ink-dim mt-3 text-[13.5px] leading-relaxed">
-          It means a 1-in-100 chance in any given year. Two can land in
-          consecutive years without the model being wrong — the same way rolling
-          two sixes in a row doesn&apos;t break the dice. And the risk compounds:
+          {p.centuryBody}
         </p>
 
         <div className="mt-5 flex flex-col gap-3">
@@ -192,7 +187,7 @@ function LearnScreen() {
                   className="text-ink-dim w-[4.25rem] shrink-0 text-[12.5px]"
                   data-numeric
                 >
-                  {years} {years === 1 ? "year" : "years"}
+                  {fill(years === 1 ? p.year : p.years, { n: years })}
                 </span>
                 <span className="bg-raised h-1.5 flex-1 overflow-hidden rounded-full">
                   <span
@@ -211,7 +206,7 @@ function LearnScreen() {
           })}
         </div>
         <p className="text-ink-dim mt-3 text-[10.5px]">
-          Chance of at least one 100-year flood, assuming independent years.
+          {p.atLeastOne}
         </p>
 
         <dl className="mt-6 flex flex-col gap-2">
@@ -221,13 +216,13 @@ function LearnScreen() {
               className="bg-deep grid gap-1 rounded-2xl p-4"
             >
               <dt className="text-tide text-[12.5px] font-semibold tracking-wide">
-                {s.label}
+                {fill(t.zone.nYear, { n: s.years })}
                 <span className="text-ink-dim ml-2 font-normal">
-                  {s.annualChance}/yr
+                  {fill(t.ui.perYear, { p: s.annualChance })}
                 </span>
               </dt>
               <dd className="text-ink-dim text-[13.5px] leading-relaxed">
-                {s.blurb}
+                {blurbs[s.years]}
               </dd>
             </div>
           ))}
@@ -242,10 +237,10 @@ function LearnScreen() {
           how a site earns a spam penalty. */}
       <section className="mt-12">
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight">
-          Common questions
+          {p.questions}
         </h2>
         <dl className="mt-4 flex flex-col gap-2">
-          {FAQ.map((item) => (
+          {faq.map((item) => (
             <div
               key={item.question}
               className="bg-deep rounded-2xl p-4"

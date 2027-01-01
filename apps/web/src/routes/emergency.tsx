@@ -146,7 +146,7 @@ function EmergencyScreen() {
                         className="text-ink-dim w-12 shrink-0 text-[10.5px]"
                         aria-hidden="true"
                       >
-                        {number.label}
+                        {number.label === "Emergency" ? t.kicker : number.label}
                       </span>
                       <span
                         data-numeric
@@ -165,13 +165,13 @@ function EmergencyScreen() {
 
               <dl className="text-ink-dim mt-3 flex flex-col gap-1.5 text-[11.5px] leading-relaxed">
                 <div className="flex gap-2">
-                  <dt className="sr-only">Hours</dt>
-                  <dd>{contact.hours}</dd>
+                  <dt className="sr-only">{strings.phone.hours}</dt>
+                  <dd>{contact.hours === "24 hours" ? strings.phone.allDay : contact.hours}</dd>
                 </div>
                 {contact.address && (
                   <div className="flex gap-2">
                     <dt>
-                      <span className="sr-only">Address</span>
+                      <span className="sr-only">{strings.phone.address}</span>
                       <MapPin
                         className="mt-px size-3.5 shrink-0"
                         aria-hidden="true"

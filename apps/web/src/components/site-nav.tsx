@@ -1,3 +1,4 @@
+import { fill } from "@davflood/hazard/strings";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Moon, Phone, Sun } from "lucide-react";
 import { useId } from "react";
@@ -109,13 +110,14 @@ const ROUND_BUTTON =
   "bg-deep text-ink-dim hover:text-ink hover:bg-lifted flex size-8 shrink-0 items-center justify-center rounded-[10px] transition active:scale-95";
 
 export function GithubLink() {
+  const { ui } = useStrings();
   return (
     <a
       href={REPO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Source code on GitHub"
-      title="Source code on GitHub"
+      aria-label={ui.sourceOnGithub}
+      title={ui.sourceOnGithub}
       className={ROUND_BUTTON}
     >
       <GithubMark />
@@ -167,7 +169,8 @@ export function EmergencyLink() {
  * this is.
  */
 export function VersionChip() {
-  const label = currentVersion ? `v${currentVersion}` : "What's new";
+  const { app, ui } = useStrings();
+  const label = currentVersion ? `v${currentVersion}` : ui.whatsNew;
 
   return (
     <a
@@ -176,10 +179,10 @@ export function VersionChip() {
       rel="noopener noreferrer"
       aria-label={
         currentVersion
-          ? `Version ${currentVersion} — release notes on GitHub`
-          : "Release notes on GitHub"
+          ? fill(app.versionNotes, { v: currentVersion })
+          : app.releaseNotes
       }
-      title="Release notes on GitHub"
+      title={app.releaseNotes}
       className="text-ink-dim hover:text-ink flex shrink-0 items-center gap-0.5 px-1 text-[10.5px] font-medium whitespace-nowrap transition"
       data-numeric={currentVersion ? "" : undefined}
     >
@@ -213,11 +216,11 @@ export function ThemeToggle() {
  * thing the page is actually about.
  */
 function NavBlock() {
-  const { ui } = useStrings();
+  const { app, ui } = useStrings();
   return (
     <div className="px-4 pt-4 pb-3.5">
       <div className="flex items-center gap-1.5">
-        <Link to="/" aria-label="DavFlood — home" className="min-w-0 flex-1">
+        <Link to="/" aria-label={app.home} className="min-w-0 flex-1">
           <Wordmark />
         </Link>
         <VersionChip />
@@ -226,8 +229,8 @@ function NavBlock() {
         <ThemeToggle />
       </div>
 
-      <nav aria-label="Main" className="mt-4">
-        <ul className="bg-deep grid grid-cols-5 gap-0.5 rounded-xl p-1">
+      <nav aria-label={app.mainNav} className="mt-4">
+        <ul className="bg-deep grid auto-cols-auto grid-flow-col gap-0.5 rounded-xl p-1">
           {NAV.map(({ to, short, label, exact }) => (
             <li key={to}>
               <Link

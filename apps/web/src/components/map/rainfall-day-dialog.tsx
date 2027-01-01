@@ -1,7 +1,9 @@
-import { describeWeather, rainBand, summariseDay } from "@davflood/hazard/rainfall";
+import { formatDate } from "@davflood/hazard/locale";
+import { rainBand, summariseDay } from "@davflood/hazard/rainfall";
 import type { RainfallDay } from "@davflood/hazard/rainfall";
 import { colorsFor } from "@davflood/hazard/tokens";
 import type { Palette } from "@davflood/hazard/tokens";
+import { fill } from "@davflood/hazard/strings";
 import { CloudRain, Droplets, Timer, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -13,6 +15,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RainAreaChart, formatHour } from "@/components/ui/rain-area-chart";
+import { weatherLabel } from "@/components/map/rainfall-panel";
+import { useLocale } from "@/lib/locale";
 import { useTheme } from "@/lib/theme";
 
 type Props = {
@@ -50,6 +54,8 @@ function DayDetail({
   isToday: boolean;
   palette: Palette;
 }) {
+  const { strings, meta } = useLocale();
+  const { rainDay: t, ui } = strings;
   const { total, peak, maxChance, wetHours, windowStart, windowTotal } =
     summariseDay(day);
   const band = rainBand(total);
@@ -66,7 +72,8 @@ function DayDetail({
     value: h.probability,
   }));
 
-  const dateLabel = new Date(`${day.date}T00:00:00`).toLocaleDateString("en-PH", {
+  const date = new Date(`${day.date}T00:00:00`);
+  const dateLabel = formatDate(date, meta.tag, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -80,9 +87,9 @@ function DayDetail({
             <CloudRain className="text-tide size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <DialogTitle>{isToday ? "Today" : dateLabel.split(",")[0]}</DialogTitle>
+            <DialogTitle>{isToday ? ui.today : formatDate(date, meta.tag, { weekday: "long" })}</DialogTitle>
             <DialogDescription>
-              {dateLabel} · {describeWeather(day.weatherCode)}
+              {dateLabel} · {weatherLabel(day.weatherCode, ui)}
             </DialogDescription>
           </div>
         </div>
@@ -95,10 +102,10 @@ function DayDetail({
         <span className="text-ink text-[2.75rem] leading-none font-semibold tracking-tight">
           {total < 10 ? total.toFixed(1) : Math.round(total)}
         </span>
-        <span className="text-ink-dim pb-1 text-sm">mm expected</span>
+        <span className="text-ink-dim pb-1 text-sm">{t.expected}</span>
         {band !== "none" && (
-          <span className="text-tide bg-tide/12 mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize">
-            {band}
+          <span className="text-tide bg-tide/12 mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[11px] font-semibold">
+            {{ light: ui.bandLight, moderate: ui.bandModerate, heavy: ui.bandHeavy }[band]}
           </span>
         )}
       </div>
@@ -106,35 +113,38 @@ function DayDetail({
       <dl className="mt-5 grid grid-cols-3 gap-2">
         <Stat
           icon={<TrendingUp className="size-3.5" aria-hidden="true" />}
-          label="Peak hour"
+          label={t.peakHour}
           value={peak && peak.precipitation > 0 ? formatHour(peak.hour) : "—"}
           sub={
             peak && peak.precipitation > 0
               ? `${peak.precipitation.toFixed(1)} mm`
-              : "no rain"
+              : t.noRain
           }
         />
         <Stat
           icon={<Droplets className="size-3.5" aria-hidden="true" />}
-          label="Highest chance"
+          label={t.highestChance}
           value={`${Math.round(maxChance)}%`}
-          sub="in any hour"
+          sub={t.inAnyHour}
         />
         <Stat
           icon={<Timer className="size-3.5" aria-hidden="true" />}
-          label="Wet hours"
+          label={t.wetHours}
           value={`${wetHours}`}
-          sub="of 24"
+          sub={t.of24}
         />
       </dl>
 
       {hasHours ? (
         <>
           <ChartBlock
-            title="Rainfall by hour"
+            title={t.byHour}
             note={
               windowStart && windowTotal > 0.3
-                ? `Heaviest 3 hours from ${formatHour(windowStart.hour)} — ${windowTotal.toFixed(1)} mm`
+                ? fill(t.heaviest, {
+                    hour: formatHour(windowStart.hour),
+                    mm: windowTotal.toFixed(1),
+                  })
                 : undefined
             }
           >
@@ -145,11 +155,11 @@ function DayDetail({
               axisColor={palette.inkDim}
               unit="mm"
               highlightHour={peak && peak.precipitation > 0 ? peak.hour : null}
-              ariaLabel={`Hourly rainfall for ${dateLabel}. Total ${total.toFixed(1)} millimetres.`}
+              ariaLabel={fill(t.rainAria, { date: dateLabel, mm: total.toFixed(1) })}
             />
           </ChartBlock>
 
-          <ChartBlock title="Chance of rain by hour">
+          <ChartBlock title={t.chanceByHour}>
             <RainAreaChart
               data={chanceSeries}
               color={palette.inkDim}
@@ -157,22 +167,22 @@ function DayDetail({
               axisColor={palette.inkDim}
               unit="%"
               max={100}
-              ariaLabel={`Hourly chance of rain for ${dateLabel}. Highest ${Math.round(maxChance)} percent.`}
+              ariaLabel={fill(t.chanceAria, { date: dateLabel, p: Math.round(maxChance) })}
             />
           </ChartBlock>
 
           {/* the chart is not the only way to read this */}
           <details className="group mt-5">
             <summary className="text-ink-dim hover:text-ink cursor-pointer text-[11.5px] font-medium">
-              View as a table
+              {t.asTable}
             </summary>
             <div className="bg-raised mt-2 max-h-48 overflow-y-auto rounded-lg">
               <table className="w-full text-left text-[11.5px]">
                 <thead className="bg-lifted text-ink sticky top-0">
                   <tr>
-                    <th scope="col" className="px-3 py-1.5 font-medium">Hour</th>
-                    <th scope="col" className="px-3 py-1.5 font-medium">Rain</th>
-                    <th scope="col" className="px-3 py-1.5 font-medium">Chance</th>
+                    <th scope="col" className="px-3 py-1.5 font-medium">{t.hour}</th>
+                    <th scope="col" className="px-3 py-1.5 font-medium">{ui.rain}</th>
+                    <th scope="col" className="px-3 py-1.5 font-medium">{t.chance}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,14 +206,12 @@ function DayDetail({
         </>
       ) : (
         <p className="text-ink-dim mt-5 text-[13px]">
-          Hourly detail isn&apos;t available for this day.
+          {t.noHours}
         </p>
       )}
 
       <p className="text-ink-dim mt-6 text-[11px] leading-relaxed">
-        Forecast from Open-Meteo. Rain is context, not a flood warning — heavy
-        rain does not always flood, and flooding can happen without it. Follow
-        PAGASA and your barangay DRRM office for advisories.
+        {t.note}
       </p>
     </div>
   );

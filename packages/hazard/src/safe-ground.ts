@@ -1,3 +1,4 @@
+import type { Compass } from "./strings";
 import type { Position } from "geojson";
 
 import type { LngLat } from "./geo";
@@ -156,10 +157,10 @@ export type SafeGround = {
   /** straight-line distance, metres */
   meters: number;
   /** compass point, e.g. "north-east" */
-  direction: string;
+  direction: Compass;
 };
 
-const COMPASS = [
+const COMPASS: Compass[] = [
   "north",
   "north-east",
   "east",

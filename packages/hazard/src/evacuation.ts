@@ -1,3 +1,4 @@
+import type { Compass, Strings } from "./strings";
 import { EVACUATION_SITES } from "./evacuation-data";
 import type { LngLat } from "./geo";
 import type { ScenarioYears } from "./scenarios";
@@ -20,7 +21,7 @@ import type { ScenarioYears } from "./scenarios";
 export type EvacuationSite = {
   name: string;
   /** "School", "Covered court", "Hall" … */
-  kind: string;
+  kind: keyof Strings["siteKind"];
   center: LngLat;
   /** return periods whose footprint covers it — dry ones are what we offer */
   floodedIn: ScenarioYears[];
@@ -29,7 +30,7 @@ export type EvacuationSite = {
 const M_PER_DEG_LAT = 110_574;
 const M_PER_DEG_LNG = 111_320;
 
-const COMPASS = [
+const COMPASS: Compass[] = [
   "north",
   "north-east",
   "east",
@@ -44,7 +45,7 @@ export type NearestSite = {
   site: EvacuationSite;
   /** straight-line metres */
   meters: number;
-  direction: string;
+  direction: Compass;
 };
 
 /** Flat-earth distance, which is exact enough across one city. */
@@ -55,7 +56,7 @@ function metersBetween(a: LngLat, b: LngLat): number {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-function directionFrom(a: LngLat, b: LngLat): string {
+function directionFrom(a: LngLat, b: LngLat): Compass {
   const cosLat = Math.cos(((a[1] + b[1]) / 2) * (Math.PI / 180));
   const dx = (b[0] - a[0]) * M_PER_DEG_LNG * cosLat;
   const dy = (b[1] - a[1]) * M_PER_DEG_LAT;

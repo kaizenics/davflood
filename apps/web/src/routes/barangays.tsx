@@ -11,7 +11,12 @@ import { seo } from "@/lib/seo";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { hazardById } from "@davflood/hazard/tiers";
 import { Building2, ChevronRight, Leaf, Search, X } from "lucide-react";
+import { PAGE_STRINGS } from "@davflood/hazard/page-strings";
+import { fill } from "@davflood/hazard/strings";
 import { useMemo, useState } from "react";
+
+import { DraftNotice } from "@/components/locale-controls";
+import { useLocale } from "@/lib/locale";
 
 /**
  * The worst the model does to this barangay, in three words.
@@ -20,14 +25,14 @@ import { useMemo, useState } from "react";
  * rows otherwise — and the whole reason someone opens this page is to find
  * out which of them is the one they should worry about.
  */
-function worstLabel(name: string): string {
+function worstLabel(name: string, t: { dry: string; worst: string }): string {
   const b = barangayBySlug(slugify(name));
   if (!b) return "";
   const profile = profileFor(b);
-  if (profile.dryInEveryScenario) return "not flooded in any scenario";
+  if (profile.dryInEveryScenario) return t.dry;
   const worst = profile.scenarios[profile.scenarios.length - 1];
   if (!worst?.worst) return "";
-  return `up to ${hazardById[worst.worst].depthShort} at the 100-year`;
+  return fill(t.worst, { depth: hazardById[worst.worst].depthShort });
 }
 
 export const Route = createFileRoute("/barangays")({
@@ -50,6 +55,8 @@ export const Route = createFileRoute("/barangays")({
  * routes/about.tsx for why nothing here sets a width or a `sm:` breakpoint.
  */
 function BarangaysScreen() {
+  const { locale } = useLocale();
+  const t = PAGE_STRINGS[locale].list;
   const [query, setQuery] = useState("");
   const results = useMemo(() => searchBarangays(query), [query]);
 
@@ -57,20 +64,20 @@ function BarangaysScreen() {
     <div className="pb-8">
       <header className="bg-abyss/95 sticky top-0 z-10 px-5 pt-6 pb-4 backdrop-blur-xl">
         <h1 className="text-ink text-[1.7rem] leading-[1.15] font-semibold tracking-tight">
-          Find your barangay
+          {t.title}
         </h1>
         <p className="text-ink-dim mt-2 text-[13.5px] leading-relaxed">
-          {barangays.length} barangays across Davao City. Pick one to fly the
-          map there.
+          {fill(t.intro, { n: barangays.length })}
         </p>
+        <DraftNotice compact />
 
         <div className="bg-deep focus-within:outline-tide rounded-pill mt-3.5 flex items-center gap-2.5 px-4 focus-within:outline-2">
           <Search className="text-ink-dim size-4 shrink-0" aria-hidden="true" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name…"
-            aria-label="Search barangays"
+            placeholder={t.placeholder}
+            aria-label={t.search}
             autoCorrect="off"
             className="text-ink placeholder:text-ink-dim min-w-0 flex-1 bg-transparent py-2.5 text-[13.5px] outline-none"
           />
@@ -78,7 +85,7 @@ function BarangaysScreen() {
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Clear search"
+              aria-label={t.clear}
               className="text-ink-dim hover:text-ink"
             >
               <X className="size-4" />
@@ -90,7 +97,7 @@ function BarangaysScreen() {
       <div className="px-5">
         {results.length === 0 ? (
           <p className="text-ink-dim py-16 text-center text-[13.5px]">
-            No barangay matches “{query}”.
+            {fill(t.none, { q: query })}
           </p>
         ) : (
           <ul className="space-y-1.5">
@@ -124,7 +131,7 @@ function BarangaysScreen() {
                     </span>
                     <span className="text-ink-dim block text-[10.5px]">
                       {b.poblacion ? "Poblacion · " : ""}
-                      {worstLabel(b.name)}
+                      {worstLabel(b.name, t)}
                     </span>
                   </span>
                   <ChevronRight
@@ -138,12 +145,11 @@ function BarangaysScreen() {
         )}
 
         <p className="text-ink-dim mt-4 text-[10px] leading-relaxed">
-          {BARANGAYS_SURVEYED} of these {BARANGAYS_MAPPED} barangays sit on a
-          surveyed OpenStreetMap boundary; the rest are a single mapped point,
-          so their position is approximate. Davao City officially has{" "}
-          {BARANGAYS_OFFICIAL}. The hazard map is clipped to the city outline
-          rather than built per barangay, so it covers the whole city either
-          way.
+          {fill(t.note, {
+            surveyed: BARANGAYS_SURVEYED,
+            mapped: BARANGAYS_MAPPED,
+            official: BARANGAYS_OFFICIAL,
+          })}
         </p>
       </div>
     </div>
