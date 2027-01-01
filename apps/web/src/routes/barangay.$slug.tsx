@@ -6,9 +6,13 @@ import {
 import { formatArea, formatShare } from "@davflood/hazard/footprint";
 import { hazardById } from "@davflood/hazard/tiers";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { PAGE_STRINGS } from "@davflood/hazard/page-strings";
+import { fill } from "@davflood/hazard/strings";
 import { ArrowLeft, Phone } from "lucide-react";
 
+import { DraftNotice } from "@/components/locale-controls";
 import { hazardBg, hazardText } from "@/lib/hazard-classes";
+import { useLocale } from "@/lib/locale";
 import { SITE_URL, seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/barangay/$slug")({
@@ -73,6 +77,8 @@ export const Route = createFileRoute("/barangay/$slug")({
 function BarangayScreen() {
   const profile = Route.useLoaderData();
   const { barangay } = profile;
+  const { locale, strings } = useLocale();
+  const t = PAGE_STRINGS[locale].barangay;
 
   return (
     <article className="px-5 py-7">
@@ -81,7 +87,7 @@ function BarangayScreen() {
         className="text-ink-dim hover:text-ink -ml-1 mb-3 flex items-center gap-1.5 rounded px-1 py-0.5 text-[11px] font-medium transition"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        All barangays
+        {t.back}
       </Link>
 
       <header>
@@ -92,8 +98,9 @@ function BarangayScreen() {
           Barangay {barangay.name}
         </h1>
         <p className="text-ink-dim mt-3.5 text-[14px] leading-relaxed">
-          {summaryFor(profile)}
+          {summaryFor(profile, strings.summary)}
         </p>
+        <DraftNotice compact />
       </header>
 
       {/* The comparison the official map cannot make. Three rows, ascending,
@@ -101,7 +108,7 @@ function BarangayScreen() {
           rather than being shown the worst case alone. */}
       <section className="mt-8">
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight">
-          How much floods, by storm size
+          {t.howMuch}
         </h2>
 
         <ul className="mt-4 flex flex-col gap-2">
@@ -112,10 +119,10 @@ function BarangayScreen() {
             >
               <span className="min-w-0 flex-1">
                 <span className="text-ink block text-[13.5px] font-semibold">
-                  {row.label} storm
+                  {fill(strings.ui.yearStorm, { n: row.years })}
                 </span>
                 <span className="text-ink-dim block text-[11px]">
-                  {row.annualChance} chance in any year
+                  {fill(t.chance, { p: row.annualChance })}
                 </span>
               </span>
 
@@ -137,7 +144,7 @@ function BarangayScreen() {
                       className="text-ink-dim mt-0.5 block text-[11px]"
                       data-numeric
                     >
-                      {formatShare(row.stat.share)} of the barangay
+                      {fill(t.share, { p: formatShare(row.stat.share) })}
                     </span>
                   )}
                   <span
@@ -147,12 +154,12 @@ function BarangayScreen() {
                       className={`${hazardBg[row.worst]} size-2 shrink-0 rounded-[2px]`}
                       aria-hidden="true"
                     />
-                    up to {hazardById[row.worst].depthShort}
+                    {fill(t.upTo, { depth: hazardById[row.worst].depthShort })}
                   </span>
                 </span>
               ) : (
                 <span className="text-ink-dim shrink-0 text-[12px]">
-                  not flooded
+                  {t.dry}
                 </span>
               )}
             </li>
@@ -161,19 +168,11 @@ function BarangayScreen() {
 
         {profile.areaKm2 !== null ? (
           <p className="text-ink-dim mt-3 text-[11px] leading-relaxed">
-            Measured over this barangay&apos;s{" "}
-            <span data-numeric>{formatArea(profile.areaKm2)} km²</span> by
-            sampling a 50 m grid across its OpenStreetMap boundary, and
-            counting which sample points the model floods. The share and the
-            square kilometres come from the same count, so they agree.
+            {fill(t.measured, { km: formatArea(profile.areaKm2) })}
           </p>
         ) : (
           <p className="text-ink-dim mt-3 text-[11px] leading-relaxed">
-            Square kilometres of modelled flood footprint near this barangay —
-            not a share of it. {barangay.name} exists in OpenStreetMap as a
-            point rather than a boundary, so there is no area to divide by and
-            a percentage would be invented. Barangays that do have a mapped
-            boundary show one.
+            {fill(t.near, { name: barangay.name })}
           </p>
         )}
       </section>
@@ -189,22 +188,17 @@ function BarangayScreen() {
           className="bg-sos text-sos-ink rounded-pill flex items-center gap-1.5 px-3 hover:brightness-110 py-1.5 text-[12px] font-semibold transition"
         >
           <Phone className="size-3.5" aria-hidden="true" />
-          Hotlines
+          {t.hotlines}
         </Link>
       </div>
 
       <footer className="text-ink-dim mt-9 text-[11.5px] leading-relaxed">
         <p>
-          Modelled flood hazard from UP NOAH, measured over the polygons this
-          app draws. It describes a storm of a given severity, not water on the
-          ground right now, and it says nothing about drainage failures or
-          whether the roads out of {barangay.name} stay passable.
+          {fill(t.footer, { name: barangay.name })}
         </p>
         {!barangay.surveyed && (
           <p className="mt-2">
-            This barangay is mapped in OpenStreetMap as a point rather than a
-            surveyed boundary, so its position on the map is approximate. The
-            hazard figures above come from the model and are unaffected.
+            {t.unsurveyed}
           </p>
         )}
       </footer>

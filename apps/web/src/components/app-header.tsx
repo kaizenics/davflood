@@ -25,7 +25,7 @@ import { useStrings } from "@/lib/locale";
 export function AppHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { ui } = useStrings();
+  const { app, ui } = useStrings();
 
   // a tapped link navigates without unmounting the header, so the menu has to
   // be told the journey is over
@@ -44,7 +44,7 @@ export function AppHeader() {
     // above the map sheet, which is z-30 — the menu must never open behind it
     <header className="bg-abyss/90 sticky top-0 z-40 shrink-0 backdrop-blur-xl lg:hidden">
       <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 sm:px-6">
-        <Link to="/" aria-label="DavFlood — home" className="min-w-0 flex-1">
+        <Link to="/" aria-label={app.home} className="min-w-0 flex-1">
           <Wordmark />
         </Link>
 
@@ -83,7 +83,7 @@ export function AppHeader() {
           />
           <nav
             id="mobile-nav"
-            aria-label="Main"
+            aria-label={app.mainNav}
             className="nf-menu bg-deep absolute inset-x-0 top-full z-40 rounded-b-2xl shadow-xl"
           >
             <ul className="px-3 py-2">

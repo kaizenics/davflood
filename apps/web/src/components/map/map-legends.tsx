@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { LandslideLegend } from "@/components/map/landslide-legend";
 import { RainLegend } from "@/components/map/rain-legend";
+import { useStrings } from "@/lib/locale";
 
 /**
  * The wait before the legend shows itself.
@@ -63,6 +64,7 @@ export function MapLegends({
   landslideLoading,
   theme,
 }: Props) {
+  const { legend: t } = useStrings();
   const [open, setOpen] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   /* Set the moment the reader touches or opens it. From then on the legend
@@ -76,7 +78,7 @@ export function MapLegends({
   const key = `${showRain}:${showLandslide}`;
 
   const clear = () => {
-    for (const t of timers.current) clearTimeout(t);
+    for (const timer of timers.current) clearTimeout(timer);
     timers.current = [];
   };
 
@@ -133,7 +135,7 @@ export function MapLegends({
           setOpen((v) => !v);
         }}
         aria-expanded={open}
-        aria-label={open ? "Hide the map key" : "Show the map key"}
+        aria-label={open ? t.hide : t.show}
         className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold shadow-lg backdrop-blur transition ${
           open ? "bg-tide text-abyss" : "bg-deep/95 text-ink hover:bg-raised"
         }`}
@@ -143,7 +145,7 @@ export function MapLegends({
         ) : (
           <BookOpen className="size-3.5" aria-hidden="true" />
         )}
-        Key
+        {t.key}
       </button>
 
       {/* Absolutely positioned so the button never moves when the legend

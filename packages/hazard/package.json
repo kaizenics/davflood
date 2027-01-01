@@ -31,6 +31,7 @@
 		"./place": "./src/place.ts",
 		"./locale": "./src/locale.ts",
 		"./strings": "./src/strings.ts",
+		"./page-strings": "./src/page-strings.ts",
 		"./outlook": "./src/outlook.ts",
 		"./news-sources": "./src/news-sources.ts",
 		"./data/*": "./src/data/*"

@@ -473,7 +473,7 @@ export function MapShell({ children }: { children: ReactNode }) {
             <span className="flex w-full items-center gap-2">
               <span className="text-ink min-w-0 flex-1 truncate text-left text-[12.5px] font-semibold">
                 {selected
-                  ? `Brgy. ${selected.barangay} · ${formatDepth(selected)}`
+                  ? `Brgy. ${selected.barangay} · ${formatDepth(selected, strings.zone.overDepth)}`
                   : footprint.zones > 0
                     ? fill(strings.ui.handleFloods, {
                         km: formatArea(footprint.totalKm2),
@@ -507,7 +507,7 @@ export function MapShell({ children }: { children: ReactNode }) {
 
               {dataError && (
                 <p className="text-haz-high bg-haz-high/10 rounded-card px-4 py-2.5 text-[11px] font-semibold">
-                  Hazard data failed to load — {dataError}
+                  {fill(strings.app.loadFailed, { error: dataError })}
                 </p>
               )}
 

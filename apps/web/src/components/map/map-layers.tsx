@@ -9,6 +9,10 @@ import {
   Satellite,
 } from "lucide-react";
 
+import { fill } from "@davflood/hazard/strings";
+
+import { useStrings } from "@/lib/locale";
+
 type Props = {
   /** "map" follows the theme; "satellite" overrides it */
   basemap: "map" | "satellite";
@@ -31,8 +35,8 @@ type Props = {
 
 /** "Map" resolves to the active theme, so the basemap follows light/dark. */
 const BASEMAPS = [
-  { id: "map", label: "Map", icon: Layers },
-  { id: "satellite", label: "Satellite", icon: Satellite },
+  { id: "map", icon: Layers },
+  { id: "satellite", icon: Satellite },
 ] as const;
 
 export function MapLayers({
@@ -51,16 +55,17 @@ export function MapLayers({
   onShowNewsChange,
   newsCount,
 }: Props) {
+  const { mapView: t, ui } = useStrings();
   return (
     // one owner for the rhythm — the rows used to carry their own top margins,
     // which doubled up as soon as they were nested in a spaced container
     <div className="space-y-2.5">
       <div
         role="radiogroup"
-        aria-label="Basemap"
+        aria-label={t.basemap}
         className="bg-raised/70 flex w-full gap-0.5 rounded-lg p-0.5"
       >
-        {BASEMAPS.map(({ id, label, icon: Icon }) => {
+        {BASEMAPS.map(({ id, icon: Icon }) => {
           const active = id === basemap;
           return (
             <button
@@ -76,7 +81,7 @@ export function MapLayers({
               }`}
             >
               <Icon className="size-3.5" aria-hidden="true" />
-              {label}
+              {id === "satellite" ? t.satellite : ui.navMap}
             </button>
           );
         })}
@@ -87,7 +92,7 @@ export function MapLayers({
       <SwitchRow
         checked={showHazard}
         onChange={onShowHazardChange}
-        label="Flood hazard overlay"
+        label={t.floodOverlay}
         icon={
           showHazard ? (
             <Eye className="text-tide size-4 shrink-0" aria-hidden="true" />
@@ -108,8 +113,7 @@ export function MapLayers({
         onChange={onShowLandslideChange}
         label={
           landslideLoading
-            ? "Loading landslide data…"
-            : "Landslide susceptibility"
+            ? t.landslideLoading : t.landslide
         }
         icon={
           <Mountain
@@ -126,7 +130,7 @@ export function MapLayers({
       <SwitchRow
         checked={showRain}
         onChange={onShowRainChange}
-        label="Rain falling now"
+        label={t.rainNow}
         icon={
           <CloudRain
             className={`size-4 shrink-0 ${showRain ? "text-tide" : "text-ink-dim"}`}
@@ -143,8 +147,7 @@ export function MapLayers({
         disabled={newsCount === 0}
         label={
           newsCount === 0
-            ? "No reported flooding on record"
-            : `Reported flooding (${newsCount})`
+            ? t.noReported : fill(t.reported, { n: newsCount })
         }
         icon={
           <Newspaper
@@ -158,7 +161,7 @@ export function MapLayers({
         checked={extrude}
         onChange={onExtrudeChange}
         disabled={!showHazard}
-        label="Show depth in 3D"
+        label={t.depth3d}
         icon={
           <Box
             className={`size-4 shrink-0 ${extrude && showHazard ? "text-tide" : "text-ink-dim"}`}

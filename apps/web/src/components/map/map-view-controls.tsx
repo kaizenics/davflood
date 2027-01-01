@@ -1,5 +1,9 @@
+import type { Strings } from "@davflood/hazard/strings";
+
 import { MapLayers } from "@/components/map/map-layers";
 import { PitchControl } from "@/components/map/pitch-control";
+
+import { useStrings } from "@/lib/locale";
 
 export type MapViewProps = {
   basemap: "map" | "satellite";
@@ -45,6 +49,7 @@ export function MapViewControls({
   pitch,
   onPitchChange,
 }: MapViewProps) {
+  const { mapView: t } = useStrings();
   return (
     <div className="space-y-4">
       <MapLayers
@@ -66,7 +71,7 @@ export function MapViewControls({
 
       <div>
         <p className="text-ink-dim mb-2 text-[11px] font-medium">
-          View angle — tilt to read depth in 3D
+          {t.angle}
         </p>
         <PitchControl pitch={pitch} onPitchChange={onPitchChange} />
       </div>
@@ -91,14 +96,14 @@ export function mapViewSummary({
   | "showRain"
   | "showLandslide"
   | "showNews"
-  | "pitch"
->): string {
+    | "pitch"
+>, { mapView: t, ui }: Strings): string {
   return [
-    basemap === "satellite" ? "Satellite" : "Map",
-    showHazard ? (extrude ? "3D depth" : "Flat overlay") : "Overlay off",
-    ...(showRain ? ["Rain"] : []),
-    ...(showLandslide ? ["Landslide"] : []),
-    ...(showNews ? ["Reports"] : []),
+    basemap === "satellite" ? t.satellite : ui.navMap,
+    showHazard ? (extrude ? t.sumDepth : t.sumFlat) : t.sumOff,
+    ...(showRain ? [ui.rain] : []),
+    ...(showLandslide ? [t.sumLandslide] : []),
+    ...(showNews ? [ui.navReports] : []),
     `${Math.round(pitch)}°`,
   ].join(" · ");
 }

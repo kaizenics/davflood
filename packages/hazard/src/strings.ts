@@ -1,4 +1,5 @@
 import type { HazardId } from "./tiers";
+import { LANDSLIDE_CAVEAT, landslideById } from "./landslide";
 import type { Locale } from "./locale";
 
 /**
@@ -6,9 +7,9 @@ import type { Locale } from "./locale";
  *
  * The safety-critical copy came first, deliberately: the sentence that says
  * "water goes over an adult's head" was worth translating before the word
- * "Barangays". `ui` now carries the navigation, the map panel and the Reports
- * page; the map controls, legends and the long-form pages (Barangays, Hazard
- * levels, The data) are still English.
+ * "Barangays". This file carries everything the map needs; the
+ * long-form pages (Barangays, Hazard levels, The data) are in page-strings.ts,
+ * so the map does not download them.
  *
  * English is the source and the type. Every other locale must satisfy the
  * same shape, so a missing string is a compile error rather than a blank
@@ -155,6 +156,174 @@ const EN = {
     everyStorm: "Every storm size",
   },
 
+  app: {
+    home: "DavFlood — home",
+    mainNav: "Main",
+    releaseNotes: "Release notes on GitHub",
+    versionNotes: "Version {v} — release notes on GitHub",
+    close: "Close",
+    loadFailed: "Hazard data failed to load — {error}",
+    notFoundTitle: "This page is underwater.",
+    notFoundBody: "That link doesn't lead anywhere. The map still does.",
+    backToMap: "Back to the map",
+  },
+
+  compass: {
+    north: "north",
+    "north-east": "north-east",
+    east: "east",
+    "south-east": "south-east",
+    south: "south",
+    "south-west": "south-west",
+    west: "west",
+    "north-west": "north-west",
+    nearby: "nearby",
+  },
+
+  siteKind: {
+    School: "School",
+    College: "College",
+    University: "University",
+    Hall: "Hall",
+    "Covered court": "Covered court",
+    "Community centre": "Community centre",
+  },
+
+  zone: {
+    aria: "Selected zone in Barangay {name}",
+    backToCity: "Back to the whole city",
+    backTo: "Back to Brgy. {name}",
+    overDepth: "over {m} m",
+    storm: "In a {n}-year storm · {p} chance in any given year",
+    whatToDo: "What to do:",
+    outOfWater: "Out of the water:",
+    outDistance: "about {d} {dir}.",
+    straightLine: "Straight line to the nearest ground this scenario does not flood. Higher ground may be further.",
+    show: "Show",
+    somewhere: "Somewhere to go",
+    away: "{d} {dir}",
+    directions: "Directions",
+    siteNote: "A public building on ground this scenario does not flood — not a designated evacuation centre. Directions open Google Maps, which does not know which roads are flooded.",
+    siteNoteWalking: "A public building on ground this scenario does not flood — not a designated evacuation centre. Directions open Google Maps walking from the spot you tapped, which does not know which roads are flooded.",
+    hotlines: "Hotlines & official centres",
+    everyStorm: "This spot in every storm",
+    nYear: "{n}-year",
+    dry: "dry",
+  },
+
+  rainDay: {
+    expected: "mm expected",
+    peakHour: "Peak hour",
+    noRain: "no rain",
+    highestChance: "Highest chance",
+    inAnyHour: "in any hour",
+    wetHours: "Wet hours",
+    of24: "of 24",
+    byHour: "Rainfall by hour",
+    heaviest: "Heaviest 3 hours from {hour} — {mm} mm",
+    rainAria: "Hourly rainfall for {date}. Total {mm} millimetres.",
+    chanceByHour: "Chance of rain by hour",
+    chanceAria: "Hourly chance of rain for {date}. Highest {p} percent.",
+    asTable: "View as a table",
+    hour: "Hour",
+    chance: "Chance",
+    noHours: "Hourly detail isn't available for this day.",
+    note: "Forecast from Open-Meteo. Rain is context, not a flood warning — heavy rain does not always flood, and flooding can happen without it. Follow PAGASA and your barangay DRRM office for advisories.",
+  },
+
+  riverChart: {
+    aria: "Davao River flow for the past six days, today at {q} cubic metres per second, and the next six forecast days.",
+    now: "NOW",
+  },
+
+  mapView: {
+    title: "Map view",
+    close: "Close map view options",
+    open: "Map view — basemap, overlay and angle",
+    basemap: "Basemap",
+    satellite: "Satellite",
+    floodOverlay: "Flood hazard overlay",
+    landslide: "Landslide susceptibility",
+    mapLoading: "Loading the map…",
+    mapFailed: "The map could not load.",
+    landslideLoading: "Loading landslide data…",
+    rainNow: "Rain falling now",
+    noReported: "No reported flooding on record",
+    reported: "Reported flooding ({n})",
+    depth3d: "Show depth in 3D",
+    angle: "View angle — tilt to read depth in 3D",
+    angleAria: "View angle in degrees, from top-down to street level",
+    degrees: "{n} degrees",
+    top: "Top-down",
+    tilted: "Tilted",
+    street: "Street",
+    sumDepth: "3D depth",
+    sumFlat: "Flat overlay",
+    sumOff: "Overlay off",
+    sumLandslide: "Landslide",
+  },
+
+  controls: {
+    noGeolocation: "This browser can't share a location.",
+    outside: "You appear to be outside Davao City.",
+    locationOff: "Location is off. The map still works without it.",
+    showPanels: "Show the panels again",
+    hidePanels: "Hide the panels — map only",
+    locate: "Show my location",
+    reset: "Reset the view",
+    terrainOn: "Turn on 3D terrain",
+    terrainOff: "Turn off 3D terrain",
+  },
+
+  legend: {
+    key: "Key",
+    show: "Show the map key",
+    hide: "Hide the map key",
+    rainTitle: "Rain right now — not flooding",
+    rainNone: "No rain in the model anywhere over the city.",
+    rainNote: "Forecast model, ~8 km squares. It shows where rain is falling, not where water is standing.",
+    rainNoteAt: "Forecast model, ~8 km squares · for {time}. It shows where rain is falling, not where water is standing.",
+    intense: "Intense",
+    torrential: "Torrential",
+    slopeLoading: "Loading the slope model…",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
+    landslideCaveat: LANDSLIDE_CAVEAT,
+  },
+
+  /** NOAH's published rulings. English quotes them word for word; the others keep the quote and explain it. */
+  landslideRule: {
+    low: landslideById.low.guidance,
+    medium: landslideById.medium.guidance,
+    high: landslideById.high.guidance,
+  },
+
+  newsPin: {
+    one: "1 flood report naming this barangay. Reported by others — not verified by DavFlood, and not a statement about conditions right now.",
+    many: "{n} flood reports naming this barangay. Reported by others — not verified by DavFlood, and not a statement about conditions right now.",
+    footer: "Placed on the map because the headline named this barangay. The hazard zones underneath come from the UP NOAH model and are unaffected by any of this.",
+    title: "{name} — reports: {n}",
+    aria: "Flood reports mentioning {name}: {n}, most recent {age}",
+  },
+
+  phone: {
+    allDay: "24 hours",
+    hours: "Hours",
+    address: "Address",
+  },
+
+  /** One barangay in a sentence or two. The English is also the meta description. */
+  summary: {
+    dry: "The UP NOAH model does not flood Barangay {name}, Davao City in any of its three storm scenarios — a 5, 25 or 100-year return period. That is the model, and it says nothing about drainage failures or the roads out.",
+    floods: "In Barangay {name}, Davao City, the UP NOAH model floods about {km} km² in a 100-year storm, reaching {depth}. By comparison, {mild}.",
+    mildFloods: "about {km} km² floods even in a 5-year storm",
+    mildDry: "the 5-year storm leaves it dry",
+    low: "0.1 to 0.5 metres — ankle to knee",
+    medium: "0.5 to 1.5 metres — waist to chest",
+    high: "over 1.5 metres — above head height",
+  },
+
   vcard: {
     save: "Save these numbers to your phone",
     blurb:
@@ -284,6 +453,9 @@ const EN = {
   },
 } as const;
 
+/** A direction, as the key its translations are filed under. */
+export type Compass = keyof (typeof EN)["compass"];
+
 /** English is the shape every other language must fill. */
 export type Strings = {
   disclaimer: Record<keyof (typeof EN)["disclaimer"], string>;
@@ -295,6 +467,19 @@ export type Strings = {
   elevation: Record<keyof (typeof EN)["elevation"], string>;
   place: Record<keyof (typeof EN)["place"], string>;
   barangay: Record<keyof (typeof EN)["barangay"], string>;
+  app: Record<keyof (typeof EN)["app"], string>;
+  compass: Record<keyof (typeof EN)["compass"], string>;
+  siteKind: Record<keyof (typeof EN)["siteKind"], string>;
+  zone: Record<keyof (typeof EN)["zone"], string>;
+  rainDay: Record<keyof (typeof EN)["rainDay"], string>;
+  riverChart: Record<keyof (typeof EN)["riverChart"], string>;
+  mapView: Record<keyof (typeof EN)["mapView"], string>;
+  controls: Record<keyof (typeof EN)["controls"], string>;
+  legend: Record<keyof (typeof EN)["legend"], string>;
+  landslideRule: Record<keyof (typeof EN)["landslideRule"], string>;
+  newsPin: Record<keyof (typeof EN)["newsPin"], string>;
+  phone: Record<keyof (typeof EN)["phone"], string>;
+  summary: Record<keyof (typeof EN)["summary"], string>;
   vcard: Record<keyof (typeof EN)["vcard"], string>;
   locale: Record<keyof (typeof EN)["locale"], string>;
   ui: Record<keyof (typeof EN)["ui"], string>;
@@ -407,6 +592,172 @@ const CEB: Strings = {
     near: "nga gimodelong baha duol sa {name} sa {n} ka tuig nga bagyo, moabot ug {depth}. Walay utlanan kini nga barangay sa OpenStreetMap, busa walay kinatibuk-ang gidak-on nga kuhaan ug porsyento.",
     dry: "Ang {n} ka tuig nga modelo wala naglunop sa {name}. Tubag kini sa modelo, dili saad — wala kini nag-ingon bahin sa baradong kanal o sa bagyo nga mas kusog pa niini.",
     everyStorm: "Tanang gidak-on sa bagyo",
+  },
+
+  app: {
+    home: "DavFlood — balik sa sinugdanan",
+    mainNav: "Pangunang menu",
+    releaseNotes: "Mga kausaban sa GitHub",
+    versionNotes: "Bersyon {v} — mga kausaban sa GitHub",
+    close: "Sirad-i",
+    loadFailed: "Wala ma-load ang datos sa peligro — {error}",
+    notFoundTitle: "Nalunod kini nga panid.",
+    notFoundBody: "Walay gipaingnan kana nga link. Ang mapa, naa gihapon.",
+    backToMap: "Balik sa mapa",
+  },
+
+  compass: {
+    north: "amihanan",
+    "north-east": "amihanan-sidlakan",
+    east: "sidlakan",
+    "south-east": "habagatan-sidlakan",
+    south: "habagatan",
+    "south-west": "habagatan-kasadpan",
+    west: "kasadpan",
+    "north-west": "amihanan-kasadpan",
+    nearby: "duol",
+  },
+
+  siteKind: {
+    School: "Eskwelahan",
+    College: "Kolehiyo",
+    University: "Unibersidad",
+    Hall: "Hall",
+    "Covered court": "Covered court",
+    "Community centre": "Sentro sa komunidad",
+  },
+
+  zone: {
+    aria: "Napiling sona sa Barangay {name}",
+    backToCity: "Balik sa tibuok siyudad",
+    backTo: "Balik sa Brgy. {name}",
+    overDepth: "lapas sa {m} m",
+    storm: "Sa {n} ka tuig nga bagyo · {p} tsansa sa bisan unsang tuig",
+    whatToDo: "Unsay buhaton:",
+    outOfWater: "Gawas sa tubig:",
+    outDistance: "mga {d} paingon sa {dir}.",
+    straightLine: "Tul-id nga linya paingon sa labing duol nga yuta nga dili mabahaan niini nga senaryo. Basin mas layo pa ang mas taas nga yuta.",
+    show: "Ipakita",
+    somewhere: "Dapit nga maadtoan",
+    away: "{d} sa {dir}",
+    directions: "Direksyon",
+    siteNote: "Publiko nga bilding sa yuta nga dili mabahaan niini nga senaryo — dili kini opisyal nga evacuation center. Ang direksyon moabli sa Google Maps, nga wala kahibalo kung asa nga dalan ang gibahaan.",
+    siteNoteWalking: "Publiko nga bilding sa yuta nga dili mabahaan niini nga senaryo — dili kini opisyal nga evacuation center. Ang direksyon moabli sa Google Maps, maglakaw gikan sa dapit nga imong gi-tap. Wala kini kahibalo kung asa nga dalan ang gibahaan.",
+    hotlines: "Mga hotline ug opisyal nga evacuation center",
+    everyStorm: "Kini nga dapit sa matag bagyo",
+    nYear: "{n} ka tuig",
+    dry: "uga",
+  },
+
+  rainDay: {
+    expected: "mm ang gidahom",
+    peakHour: "Pinakakusog nga oras",
+    noRain: "walay ulan",
+    highestChance: "Pinakataas nga tsansa",
+    inAnyHour: "sa bisan unsang oras",
+    wetHours: "Mga oras nga mag-ulan",
+    of24: "sa 24",
+    byHour: "Ulan matag oras",
+    heaviest: "Pinakakusog nga 3 ka oras sugod {hour} — {mm} mm",
+    rainAria: "Ulan matag oras sa {date}. Tanan {mm} ka milimetro.",
+    chanceByHour: "Tsansa sa ulan matag oras",
+    chanceAria: "Tsansa sa ulan matag oras sa {date}. Pinakataas {p} porsyento.",
+    asTable: "Tan-awa isip talaan",
+    hour: "Oras",
+    chance: "Tsansa",
+    noHours: "Walay detalye matag oras para niini nga adlaw.",
+    note: "Forecast gikan sa Open-Meteo. Konteksto ang ulan, dili pasidaan sa baha — dili kanunay mobaha ang kusog nga ulan, ug mahimong mobaha bisan wala niini. Sunda ang PAGASA ug ang DRRM office sa inyong barangay para sa mga abiso.",
+  },
+
+  riverChart: {
+    aria: "Agos sa Suba sa Davao sa miaging unom ka adlaw, karon {q} ka cubic metro matag segundo, ug ang sunod nga unom ka adlaw nga forecast.",
+    now: "KARON",
+  },
+
+  mapView: {
+    title: "Hitsura sa mapa",
+    close: "Sirad-i ang mga kapilian sa mapa",
+    open: "Hitsura sa mapa — base nga mapa, overlay ug anggulo",
+    basemap: "Base nga mapa",
+    satellite: "Satellite",
+    floodOverlay: "Overlay sa peligro sa baha",
+    landslide: "Kadali madahili sa yuta",
+    mapLoading: "Gi-load ang mapa…",
+    mapFailed: "Wala ma-load ang mapa.",
+    landslideLoading: "Gi-load ang datos sa pagdahili…",
+    rainNow: "Ulan karon",
+    noReported: "Walay natala nga report sa baha",
+    reported: "Gireport nga baha ({n})",
+    depth3d: "Ipakita ang giladmon sa 3D",
+    angle: "Anggulo — ikiling aron makita ang giladmon sa 3D",
+    angleAria: "Anggulo sa degree, gikan sa ibabaw hangtod sa dalan",
+    degrees: "{n} ka degree",
+    top: "Gikan sa ibabaw",
+    tilted: "Kiling",
+    street: "Dalan",
+    sumDepth: "3D nga giladmon",
+    sumFlat: "Patag nga overlay",
+    sumOff: "Walay overlay",
+    sumLandslide: "Pagdahili",
+  },
+
+  controls: {
+    noGeolocation: "Dili makahatag og lokasyon kini nga browser.",
+    outside: "Murag naa ka sa gawas sa Davao City.",
+    locationOff: "Gipalong ang lokasyon. Molihok gihapon ang mapa bisan wala niini.",
+    showPanels: "Ipakita pag-usab ang mga panel",
+    hidePanels: "Tagoa ang mga panel — mapa ra",
+    locate: "Ipakita ang akong lokasyon",
+    reset: "Ibalik ang panglantaw",
+    terrainOn: "I-on ang 3D nga yuta",
+    terrainOff: "I-off ang 3D nga yuta",
+  },
+
+  legend: {
+    key: "Giya",
+    show: "Ipakita ang giya sa mapa",
+    hide: "Tagoa ang giya sa mapa",
+    rainTitle: "Ulan karon — dili baha",
+    rainNone: "Walay ulan sa modelo bisan asa sa siyudad.",
+    rainNote: "Modelo sa forecast, ~8 km nga mga kwadrado. Gipakita niini kung asa nag-ulan, dili kung asa naay tubig nga naglunop.",
+    rainNoteAt: "Modelo sa forecast, ~8 km nga mga kwadrado · para sa {time}. Gipakita niini kung asa nag-ulan, dili kung asa naay tubig nga naglunop.",
+    intense: "Kusog kaayo",
+    torrential: "Bundak",
+    slopeLoading: "Gi-load ang modelo sa bakilid…",
+    low: "Ubos",
+    medium: "Kasarangan",
+    high: "Taas",
+    landslideCaveat: "Modelo sa UP NOAH kung unsa ka dali madahili ang bakilid — dili kini forecast nga mahitabo ang pagdahili. Wala kini gidak-on sa bagyo ug walay oras.",
+  },
+
+  landslideRule: {
+    low: "“Build only with continuous monitoring.” — Magtukod lang kung padayon nga bantayan.",
+    medium: "“Build only with slope protection and intervention; continuous monitoring.” — Magtukod lang kung naay proteksyon ug pagpalig-on sa bakilid, ug padayon nga bantayan.",
+    high: "“No dwelling zone.” — Dili puy-an.",
+  },
+
+  newsPin: {
+    one: "1 ka report sa baha nga naghisgot niini nga barangay. Gireport sa uban — wala mapamatud-i sa DavFlood, ug dili pahayag bahin sa kahimtang karon.",
+    many: "{n} ka report sa baha nga naghisgot niini nga barangay. Gireport sa uban — wala mapamatud-i sa DavFlood, ug dili pahayag bahin sa kahimtang karon.",
+    footer: "Gibutang sa mapa kay gihinganlan sa headline kini nga barangay. Ang mga sona sa peligro sa ilalom gikan sa modelo sa UP NOAH ug wala maapektohi niini.",
+    title: "{name} — mga report: {n}",
+    aria: "Mga report sa baha nga naghisgot sa {name}: {n}, pinakabag-o {age}",
+  },
+
+  phone: {
+    allDay: "24 ka oras",
+    hours: "Oras",
+    address: "Adres",
+  },
+
+  summary: {
+    dry: "Wala maglunop ang modelo sa UP NOAH sa Barangay {name}, Davao City sa bisan hain sa tulo niini ka senaryo sa bagyo — 5, 25 o 100 ka tuig. Modelo kini, ug wala kini nag-ingon bahin sa baradong kanal o sa mga dalan pagawas.",
+    floods: "Sa Barangay {name}, Davao City, mga {km} km² ang mabahaan sa modelo sa UP NOAH sa 100 ka tuig nga bagyo, moabot ug {depth}. Kung itandi, {mild}.",
+    mildFloods: "mga {km} km² ang mabahaan bisan sa 5 ka tuig nga bagyo",
+    mildDry: "uga kini sa 5 ka tuig nga bagyo",
+    low: "0.1 hangtod 0.5 ka metro — buolbuol hangtod tuhod",
+    medium: "0.5 hangtod 1.5 ka metro — hawak hangtod dughan",
+    high: "lapas sa 1.5 ka metro — labaw sa ulo",
   },
 
   vcard: {
@@ -643,6 +994,172 @@ const FIL: Strings = {
     near: "ng namodelong baha malapit sa {name} sa {n}-taong bagyo, umaabot sa {depth}. Walang hangganan ang barangay na ito sa OpenStreetMap, kaya walang kabuuang sukat na makukunan ng porsyento.",
     dry: "Hindi binabaha ng {n}-taong modelo ang {name}. Sagot ito ng modelo, hindi pangako — wala itong sinasabi tungkol sa baradong kanal o sa bagyong mas malakas pa rito.",
     everyStorm: "Lahat ng laki ng bagyo",
+  },
+
+  app: {
+    home: "DavFlood — bumalik sa simula",
+    mainNav: "Pangunahing menu",
+    releaseNotes: "Mga pagbabago sa GitHub",
+    versionNotes: "Bersyon {v} — mga pagbabago sa GitHub",
+    close: "Isara",
+    loadFailed: "Hindi na-load ang datos ng panganib — {error}",
+    notFoundTitle: "Lubog sa tubig ang pahinang ito.",
+    notFoundBody: "Walang pinupuntahan ang link na iyon. Ang mapa, mayroon pa rin.",
+    backToMap: "Bumalik sa mapa",
+  },
+
+  compass: {
+    north: "hilaga",
+    "north-east": "hilagang-silangan",
+    east: "silangan",
+    "south-east": "timog-silangan",
+    south: "timog",
+    "south-west": "timog-kanluran",
+    west: "kanluran",
+    "north-west": "hilagang-kanluran",
+    nearby: "malapit",
+  },
+
+  siteKind: {
+    School: "Paaralan",
+    College: "Kolehiyo",
+    University: "Unibersidad",
+    Hall: "Bulwagan",
+    "Covered court": "Covered court",
+    "Community centre": "Sentro ng komunidad",
+  },
+
+  zone: {
+    aria: "Napiling sona sa Barangay {name}",
+    backToCity: "Bumalik sa buong lungsod",
+    backTo: "Bumalik sa Brgy. {name}",
+    overDepth: "lampas {m} m",
+    storm: "Sa {n}-taong bagyo · {p} tsansa sa alinmang taon",
+    whatToDo: "Ano ang gagawin:",
+    outOfWater: "Palabas sa tubig:",
+    outDistance: "mga {d} patungong {dir}.",
+    straightLine: "Tuwid na linya patungo sa pinakamalapit na lupang hindi binabaha sa senaryong ito. Maaaring mas malayo pa ang mas mataas na lupa.",
+    show: "Ipakita",
+    somewhere: "Lugar na mapupuntahan",
+    away: "{d} sa {dir}",
+    directions: "Direksyon",
+    siteNote: "Pampublikong gusali sa lupang hindi binabaha sa senaryong ito — hindi ito itinalagang evacuation center. Bubuksan ng direksyon ang Google Maps, na hindi alam kung aling mga daan ang baha.",
+    siteNoteWalking: "Pampublikong gusali sa lupang hindi binabaha sa senaryong ito — hindi ito itinalagang evacuation center. Bubuksan ng direksyon ang Google Maps, palakad mula sa lugar na pinindot mo. Hindi nito alam kung aling mga daan ang baha.",
+    hotlines: "Mga hotline at opisyal na evacuation center",
+    everyStorm: "Ang lugar na ito sa bawat bagyo",
+    nYear: "{n}-taon",
+    dry: "tuyo",
+  },
+
+  rainDay: {
+    expected: "mm ang inaasahan",
+    peakHour: "Pinakamalakas na oras",
+    noRain: "walang ulan",
+    highestChance: "Pinakamataas na tsansa",
+    inAnyHour: "sa alinmang oras",
+    wetHours: "Mga oras na maulan",
+    of24: "sa 24",
+    byHour: "Ulan bawat oras",
+    heaviest: "Pinakamalakas na 3 oras mula {hour} — {mm} mm",
+    rainAria: "Ulan bawat oras sa {date}. Kabuuan {mm} milimetro.",
+    chanceByHour: "Tsansa ng ulan bawat oras",
+    chanceAria: "Tsansa ng ulan bawat oras sa {date}. Pinakamataas {p} porsyento.",
+    asTable: "Tingnan bilang talaan",
+    hour: "Oras",
+    chance: "Tsansa",
+    noHours: "Walang detalye bawat oras para sa araw na ito.",
+    note: "Forecast mula sa Open-Meteo. Konteksto ang ulan, hindi babala sa baha — hindi laging nagpapabaha ang malakas na ulan, at maaaring bumaha kahit wala ito. Sundin ang PAGASA at ang DRRM office ng inyong barangay para sa mga abiso.",
+  },
+
+  riverChart: {
+    aria: "Agos ng Ilog Davao sa nakaraang anim na araw, ngayon {q} metro kubiko bawat segundo, at ang susunod na anim na araw na forecast.",
+    now: "NGAYON",
+  },
+
+  mapView: {
+    title: "Itsura ng mapa",
+    close: "Isara ang mga opsyon ng mapa",
+    open: "Itsura ng mapa — base na mapa, overlay at anggulo",
+    basemap: "Base na mapa",
+    satellite: "Satellite",
+    floodOverlay: "Overlay ng panganib ng baha",
+    landslide: "Panganib ng pagguho ng lupa",
+    mapLoading: "Nilo-load ang mapa…",
+    mapFailed: "Hindi na-load ang mapa.",
+    landslideLoading: "Nilo-load ang datos ng pagguho…",
+    rainNow: "Ulan ngayon",
+    noReported: "Walang naitalang ulat ng baha",
+    reported: "Iniulat na baha ({n})",
+    depth3d: "Ipakita ang lalim sa 3D",
+    angle: "Anggulo — itagilid para makita ang lalim sa 3D",
+    angleAria: "Anggulo sa degree, mula sa itaas hanggang sa kalsada",
+    degrees: "{n} degree",
+    top: "Mula sa itaas",
+    tilted: "Nakatagilid",
+    street: "Kalsada",
+    sumDepth: "3D na lalim",
+    sumFlat: "Patag na overlay",
+    sumOff: "Walang overlay",
+    sumLandslide: "Pagguho",
+  },
+
+  controls: {
+    noGeolocation: "Hindi makapagbigay ng lokasyon ang browser na ito.",
+    outside: "Mukhang nasa labas ka ng Davao City.",
+    locationOff: "Naka-off ang lokasyon. Gumagana pa rin ang mapa kahit wala ito.",
+    showPanels: "Ipakita muli ang mga panel",
+    hidePanels: "Itago ang mga panel — mapa lang",
+    locate: "Ipakita ang lokasyon ko",
+    reset: "Ibalik sa dati ang tanaw",
+    terrainOn: "I-on ang 3D na lupain",
+    terrainOff: "I-off ang 3D na lupain",
+  },
+
+  legend: {
+    key: "Gabay",
+    show: "Ipakita ang gabay sa mapa",
+    hide: "Itago ang gabay sa mapa",
+    rainTitle: "Ulan ngayon — hindi baha",
+    rainNone: "Walang ulan sa modelo saanman sa lungsod.",
+    rainNote: "Modelo ng forecast, mga parisukat na ~8 km. Ipinapakita nito kung saan umuulan, hindi kung saan may nakatigil na tubig.",
+    rainNoteAt: "Modelo ng forecast, mga parisukat na ~8 km · para sa {time}. Ipinapakita nito kung saan umuulan, hindi kung saan may nakatigil na tubig.",
+    intense: "Napakalakas",
+    torrential: "Buhos na buhos",
+    slopeLoading: "Nilo-load ang modelo ng dalisdis…",
+    low: "Mababa",
+    medium: "Katamtaman",
+    high: "Mataas",
+    landslideCaveat: "Modelo ng UP NOAH kung gaano kadaling gumuho ang dalisdis — hindi ito forecast na magkakaroon ng pagguho. Wala itong laki ng bagyo at walang oras.",
+  },
+
+  landslideRule: {
+    low: "“Build only with continuous monitoring.” — Magtayo lang kung tuloy-tuloy ang pagbabantay.",
+    medium: "“Build only with slope protection and intervention; continuous monitoring.” — Magtayo lang kung may proteksyon at pagpapatibay sa dalisdis, at tuloy-tuloy ang pagbabantay.",
+    high: "“No dwelling zone.” — Bawal tirhan.",
+  },
+
+  newsPin: {
+    one: "1 ulat ng baha na bumabanggit sa barangay na ito. Iniulat ng iba — hindi bineripika ng DavFlood, at hindi pahayag tungkol sa kalagayan ngayon.",
+    many: "{n} ulat ng baha na bumabanggit sa barangay na ito. Iniulat ng iba — hindi bineripika ng DavFlood, at hindi pahayag tungkol sa kalagayan ngayon.",
+    footer: "Inilagay sa mapa dahil binanggit ng headline ang barangay na ito. Galing sa modelo ng UP NOAH ang mga sona ng panganib sa ilalim at hindi naaapektuhan nito.",
+    title: "{name} — mga ulat: {n}",
+    aria: "Mga ulat ng baha na bumabanggit sa {name}: {n}, pinakabago {age}",
+  },
+
+  phone: {
+    allDay: "24 oras",
+    hours: "Oras",
+    address: "Adres",
+  },
+
+  summary: {
+    dry: "Hindi binabaha ng modelo ng UP NOAH ang Barangay {name}, Davao City sa alinman sa tatlong senaryo ng bagyo nito — 5, 25 o 100 taon. Modelo ito, at wala itong sinasabi tungkol sa baradong kanal o sa mga daan palabas.",
+    floods: "Sa Barangay {name}, Davao City, mga {km} km² ang binabaha ng modelo ng UP NOAH sa 100-taong bagyo, umaabot sa {depth}. Kung ihahambing, {mild}.",
+    mildFloods: "mga {km} km² ang binabaha kahit sa 5-taong bagyo",
+    mildDry: "tuyo ito sa 5-taong bagyo",
+    low: "0.1 hanggang 0.5 metro — bukung-bukong hanggang tuhod",
+    medium: "0.5 hanggang 1.5 metro — baywang hanggang dibdib",
+    high: "lampas 1.5 metro — lampas sa ulo",
   },
 
   vcard: {

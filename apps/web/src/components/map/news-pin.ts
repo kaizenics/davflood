@@ -1,5 +1,7 @@
 import { describeAge, newsOpacity } from "@davflood/hazard/news";
 import type { NewsItem } from "@davflood/hazard/news";
+import { fill } from "@davflood/hazard/strings";
+import type { Strings } from "@davflood/hazard/strings";
 
 /**
  * A marker for "this place was in the news".
@@ -23,16 +25,23 @@ export type NewsPin = {
 export function createNewsPin(
   pin: NewsPin,
   onOpen: (pin: NewsPin) => void,
+  t: Strings["newsPin"],
+  /** BCP 47, for the age */
+  tag: string,
 ): HTMLElement {
+  const values = { name: pin.barangay, n: pin.items.length };
   const newest = pin.items[0];
   const root = document.createElement("button");
   root.type = "button";
   root.className = "nf-newspin";
   root.setAttribute(
     "aria-label",
-    `${pin.items.length} flood report${pin.items.length === 1 ? "" : "s"} mentioning ${pin.barangay}, most recent ${newest ? describeAge(newest.date) : ""}`,
+    fill(t.aria, {
+      ...values,
+      age: newest ? describeAge(newest.date, new Date(), tag) : "",
+    }),
   );
-  root.title = `${pin.barangay} — ${pin.items.length} report${pin.items.length === 1 ? "" : "s"}`;
+  root.title = fill(t.title, values);
 
   /**
    * The age fade goes on an inner element, not on the button.

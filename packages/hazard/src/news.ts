@@ -149,6 +149,12 @@ export function describeAge(iso: string, now = new Date(), tag = "en"): string {
 
   // The English wording below predates this and is kept word for word; the
   // other languages come from the platform, which knows their grammar.
+  // browsers mostly ship no Bisaya, and would answer in the device's language
+  if (tag.startsWith("ceb")) {
+    if (n === 0) return unit === "day" ? "karong adlawa" : "karon lang";
+    if (unit === "day" && n === 1) return "gahapon";
+    return `${n} ka ${CEB_UNITS[unit]} ang milabay`;
+  }
   if (!tag.startsWith("en")) {
     return new Intl.RelativeTimeFormat(tag, { numeric: "auto" }).format(-n, unit);
   }
@@ -163,6 +169,15 @@ export function describeAge(iso: string, now = new Date(), tag = "en"): string {
 }
 
 type AgeUnit = "second" | "minute" | "hour" | "day" | "week" | "month";
+
+const CEB_UNITS: Record<AgeUnit, string> = {
+  second: "segundo",
+  minute: "minuto",
+  hour: "oras",
+  day: "adlaw",
+  week: "semana",
+  month: "bulan",
+};
 
 function ageOf(iso: string, now: Date): [number, AgeUnit] | null {
   if (hasClock(iso)) {

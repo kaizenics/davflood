@@ -1,6 +1,10 @@
 import { RAIN_BANDS, rainColorsFor } from "@davflood/hazard/rain-grid";
 import type { RainGrid } from "@davflood/hazard/rain-grid";
 
+import { fill } from "@davflood/hazard/strings";
+
+import { useStrings } from "@/lib/locale";
+
 type Props = {
   grid: RainGrid | undefined;
   theme: "dark" | "light";
@@ -15,18 +19,27 @@ type Props = {
  * otherwise, in those words, every time it is on screen.
  */
 export function RainLegend({ grid, theme }: Props) {
+  const { legend: t, ui } = useStrings();
+  const bandNames = {
+    none: "",
+    light: ui.bandLight,
+    moderate: ui.bandModerate,
+    heavy: ui.bandHeavy,
+    intense: t.intense,
+    torrential: t.torrential,
+  };
   const colors = rainColorsFor(theme);
   const dry = !grid || grid.cells.features.length === 0;
 
   return (
     <div className="bg-deep/95 pointer-events-none w-full rounded-xl p-3 shadow-lg backdrop-blur">
       <p className="text-ink text-[11px] font-semibold">
-        Rain right now — not flooding
+        {t.rainTitle}
       </p>
 
       {dry ? (
         <p className="text-ink-dim mt-1.5 text-[10.5px] leading-relaxed">
-          No rain in the model anywhere over the city.
+          {t.rainNone}
         </p>
       ) : (
         <ul className="mt-2 space-y-1">
@@ -38,7 +51,7 @@ export function RainLegend({ grid, theme }: Props) {
                 aria-hidden="true"
               />
               <span className="text-ink text-[10.5px] font-medium">
-                {band.label}
+                {bandNames[band.id]}
               </span>
               <span className="text-ink-dim text-[10px]" data-numeric>
                 {band.min} mm/h
@@ -49,9 +62,9 @@ export function RainLegend({ grid, theme }: Props) {
       )}
 
       <p className="text-ink-dim mt-2 text-[9.5px] leading-relaxed">
-        Forecast model, ~8 km squares
-        {grid?.time ? ` · for ${grid.time.slice(11)}` : ""}. It shows where rain
-        is falling, not where water is standing.
+        {grid?.time
+          ? fill(t.rainNoteAt, { time: grid.time.slice(11) })
+          : t.rainNote}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { formatDate } from "@davflood/hazard/locale";
 import { RIVER_NORMAL } from "@davflood/hazard/river";
 import type { River } from "@davflood/hazard/river";
 import { fill } from "@davflood/hazard/strings";
@@ -167,10 +168,10 @@ export function RiverChannel({ river }: { river: River }) {
 
 function shortDay(iso: string, tag: string): string {
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(tag, { weekday: "short" });
+  return Number.isNaN(d.getTime()) ? iso : formatDate(d, tag, { weekday: "short" });
 }
 
 function longDay(iso: string, tag: string): string {
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : formatDate(d, tag, { weekday: "short", month: "short", day: "numeric" });
 }

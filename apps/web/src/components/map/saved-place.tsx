@@ -80,12 +80,12 @@ export function SavedPlaceCard({
             className={`${hazardText[zone.hazard]} mt-3 text-[22px] leading-none font-semibold tracking-tight`}
             data-numeric
           >
-            {formatDepth(zone)}
+            {formatDepth(zone, t.zone.overDepth)}
           </p>
           <p className="text-ink-dim mt-2 text-[12px] leading-relaxed">
             {fill(t.place.inFootprint, {
               years: scenario,
-              depth: formatDepth(zone),
+              depth: formatDepth(zone, t.zone.overDepth),
             })}
           </p>
         </>

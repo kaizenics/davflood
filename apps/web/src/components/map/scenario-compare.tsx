@@ -1,8 +1,10 @@
 import type { LngLat } from "@davflood/hazard/geo";
 import { zoneAt } from "@davflood/hazard/place";
 import { formatDepth } from "@davflood/hazard/schema";
+import type { HazardProperties } from "@davflood/hazard/schema";
 import { scenarios } from "@davflood/hazard/scenarios";
 import type { ScenarioYears } from "@davflood/hazard/scenarios";
+import { fill } from "@davflood/hazard/strings";
 import { useEffect, useState } from "react";
 
 import { hazardBg, hazardText } from "@/lib/hazard-classes";
@@ -28,10 +30,9 @@ import { useStrings } from "@/lib/locale";
 
 type Row = {
   years: ScenarioYears;
-  label: string;
-  annualChance: string;
+    annualChance: string;
   /** undefined while loading, null when that scenario leaves the spot dry */
-  depth?: { text: string; hazard: "low" | "medium" | "high" } | null;
+  zone?: HazardProperties | null;
 };
 
 export function ScenarioCompare({
@@ -46,7 +47,7 @@ export function ScenarioCompare({
   const [rows, setRows] = useState<Row[]>(() =>
     scenarios.map((s) => ({
       years: s.years,
-      label: s.label,
+      
       annualChance: s.annualChance,
     })),
   );
@@ -57,7 +58,7 @@ export function ScenarioCompare({
     setRows(
       scenarios.map((s) => ({
         years: s.years,
-        label: s.label,
+        
         annualChance: s.annualChance,
       })),
     );
@@ -72,9 +73,7 @@ export function ScenarioCompare({
               row.years === s.years
                 ? {
                     ...row,
-                    depth: zone
-                      ? { text: formatDepth(zone), hazard: zone.hazard }
-                      : null,
+                    zone: zone ?? null,
                   }
                 : row,
             ),
@@ -93,7 +92,7 @@ export function ScenarioCompare({
   return (
     <div className="mt-5">
       <p className="text-ink-dim text-[12px] font-semibold">
-        This spot in every storm
+        {t.zone.everyStorm}
       </p>
 
       <ul className="mt-2 flex flex-col gap-1">
@@ -105,27 +104,27 @@ export function ScenarioCompare({
             }`}
           >
             <span className="text-ink min-w-0 flex-1 text-[11.5px] font-medium">
-              {row.label}
+              {fill(t.zone.nYear, { n: row.years })}
               <span className="text-ink-dim ml-1.5 text-[10px]">
                 {row.annualChance}
               </span>
             </span>
 
-            {row.depth === undefined ? (
+            {row.zone === undefined ? (
               <span className="text-ink-dim shrink-0 text-[11px]">…</span>
-            ) : row.depth === null ? (
-              <span className="text-ink-dim shrink-0 text-[11px]">dry</span>
+            ) : row.zone === null ? (
+              <span className="text-ink-dim shrink-0 text-[11px]">{t.zone.dry}</span>
             ) : (
               <span className="flex shrink-0 items-center gap-1.5">
                 <span
-                  className={`${hazardBg[row.depth.hazard]} size-2 shrink-0 rounded-[2px]`}
+                  className={`${hazardBg[row.zone.hazard]} size-2 shrink-0 rounded-[2px]`}
                   aria-hidden="true"
                 />
                 <span
-                  className={`${hazardText[row.depth.hazard]} text-[11.5px] font-semibold`}
+                  className={`${hazardText[row.zone.hazard]} text-[11.5px] font-semibold`}
                   data-numeric
                 >
-                  {row.depth.text}
+                  {formatDepth(row.zone, t.zone.overDepth)}
                 </span>
               </span>
             )}

@@ -1,4 +1,5 @@
 import { describeAge, newsDay } from "@davflood/hazard/news";
+import { fill } from "@davflood/hazard/strings";
 import { ExternalLink } from "lucide-react";
 
 import { useNow } from "@/hooks/use-now";
@@ -31,7 +32,8 @@ export function NewsDialog({ pin, onClose }: Props) {
      open during a storm — which is when it is open — froze at whatever "2
      hours ago" was true when it was tapped. */
   const now = useNow();
-  const { meta } = useLocale();
+  const { strings, meta } = useLocale();
+  const t = strings.newsPin;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -39,9 +41,7 @@ export function NewsDialog({ pin, onClose }: Props) {
         <DialogHeader>
           <DialogTitle>Brgy. {pin.barangay}</DialogTitle>
           <DialogDescription>
-            {pin.items.length} flood report{pin.items.length === 1 ? "" : "s"}{" "}
-            naming this barangay. Reported by others — not verified by
-            DavFlood, and not a statement about conditions right now.
+            {pin.items.length === 1 ? t.one : fill(t.many, { n: pin.items.length })}
           </DialogDescription>
         </DialogHeader>
 
@@ -91,9 +91,7 @@ export function NewsDialog({ pin, onClose }: Props) {
         </ul>
 
         <p className="text-ink-dim mt-4 text-[10.5px] leading-relaxed">
-          Placed on the map because the headline named this barangay. The
-          hazard zones underneath come from the UP NOAH model and are
-          unaffected by any of this.
+          {t.footer}
         </p>
       </DialogContent>
     </Dialog>

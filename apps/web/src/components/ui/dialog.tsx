@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import type * as React from "react";
 
+import { useStrings } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,6 +37,7 @@ function DialogContent({
   children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  const { app } = useStrings();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -50,7 +52,7 @@ function DialogContent({
       >
         {children}
         <DialogPrimitive.Close
-          aria-label="Close"
+          aria-label={app.close}
           className="text-ink-dim hover:text-ink hover:bg-raised absolute top-4 right-4 rounded-lg p-1.5 transition"
         >
           <X className="size-4" />

@@ -1,11 +1,12 @@
 import { dataSources, mapAttribution } from "@davflood/hazard/copy";
 import { seo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
+import { PAGE_STRINGS } from "@davflood/hazard/page-strings";
 import { ArrowUpRight, Construction } from "lucide-react";
 
 import { DraftNotice } from "@/components/locale-controls";
 import { DATA_IS_PLACEHOLDER } from "@/lib/hazard-source";
-import { useStrings } from "@/lib/locale";
+import { useLocale } from "@/lib/locale";
 
 export const Route = createFileRoute("/about")({
   head: () => seo({
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/about")({
  * would put two columns of text inside it on a wide screen.
  */
 function AboutScreen() {
-  const t = useStrings();
+  const { locale, strings: t } = useLocale();
+  const { about: p, sourceRoles } = PAGE_STRINGS[locale];
 
   return (
     <article className="px-5 py-7">
@@ -52,7 +54,7 @@ function AboutScreen() {
 
       <header>
         <p className="text-tide text-[13px] font-semibold">
-          About
+          {p.kicker}
         </p>
         <h1 className="text-ink mt-2.5 text-[1.7rem] leading-[1.15] font-semibold tracking-tight text-balance">
           {t.disclaimer.short}
@@ -68,11 +70,10 @@ function AboutScreen() {
 
       <section className="mt-10">
         <h2 className="text-ink text-[1.15rem] leading-tight font-semibold tracking-tight">
-          Where the data comes from
+          {p.sources}
         </h2>
         <p className="text-ink-dim mt-2.5 text-[13.5px] leading-relaxed">
-          Every layer is public data produced by people who made it public on
-          purpose. Crediting them is a licence obligation, not a courtesy.
+          {p.sourcesBody}
         </p>
 
         {/* Stacked, always. The two-column version needed 40rem and this
@@ -99,7 +100,7 @@ function AboutScreen() {
                   </span>
                 </span>
                 <span className="text-ink-dim text-[13px] leading-relaxed">
-                  {source.role}
+                  {sourceRoles[source.name] ?? source.role}
                 </span>
               </a>
             </li>
@@ -110,8 +111,7 @@ function AboutScreen() {
       <footer className="text-ink-dim mt-10 flex flex-col gap-2 text-[11.5px] leading-relaxed">
         <p>{mapAttribution}</p>
         <p>
-          DavFlood is free, has no accounts, shows no ads and collects no
-          analytics. A flood map does not need to know who you are.
+          {p.free}
         </p>
       </footer>
     </article>

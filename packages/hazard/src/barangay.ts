@@ -1,3 +1,5 @@
+import { STRINGS, fill } from "./strings";
+import type { Strings } from "./strings";
 import { BARANGAY_PROFILES } from "./barangay-profiles";
 import type { BarangayStat } from "./barangay-profiles";
 import { barangays } from "./barangays";
@@ -113,29 +115,26 @@ export function profileFor(barangay: Barangay): BarangayProfile {
  * barangay, the city, the model and the scenario, because a passage quoted
  * out of context should not be able to become a claim about somewhere else.
  */
-export function summaryFor(profile: BarangayProfile): string {
+export function summaryFor(
+  profile: BarangayProfile,
+  t: Strings["summary"] = STRINGS.en.summary,
+): string {
   const name = profile.barangay.name;
 
-  if (profile.dryInEveryScenario) {
-    return `The UP NOAH model does not flood Barangay ${name}, Davao City in any of its three storm scenarios — a 5, 25 or 100-year return period. That is the model, and it says nothing about drainage failures or the roads out.`;
-  }
+  if (profile.dryInEveryScenario) return fill(t.dry, { name });
 
   const worst = profile.scenarios[profile.scenarios.length - 1];
   const mild = profile.scenarios[0];
   if (!worst || !mild) return "";
 
-  const deepest = worst.worst;
-  const depthWords =
-    deepest === "high"
-      ? "over 1.5 metres — above head height"
-      : deepest === "medium"
-        ? "0.5 to 1.5 metres — waist to chest"
-        : "0.1 to 0.5 metres — ankle to knee";
-
-  const mildClause =
-    mild.stat.total > 0
-      ? `about ${mild.stat.total.toFixed(mild.stat.total < 1 ? 2 : 1)} km² floods even in a 5-year storm`
-      : "the 5-year storm leaves it dry";
-
-  return `In Barangay ${name}, Davao City, the UP NOAH model floods about ${worst.stat.total.toFixed(worst.stat.total < 1 ? 2 : 1)} km² in a 100-year storm, reaching ${depthWords}. By comparison, ${mildClause}.`;
+  const km = (total: number) => total.toFixed(total < 1 ? 2 : 1);
+  return fill(t.floods, {
+    name,
+    km: km(worst.stat.total),
+    depth: t[worst.worst ?? "low"],
+    mild:
+      mild.stat.total > 0
+        ? fill(t.mildFloods, { km: km(mild.stat.total) })
+        : t.mildDry,
+  });
 }

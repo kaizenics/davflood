@@ -1,5 +1,7 @@
+import { formatDate } from "@davflood/hazard/locale";
 import { RIVER_NORMAL } from "@davflood/hazard/river";
 import type { River } from "@davflood/hazard/river";
+import { fill } from "@davflood/hazard/strings";
 import { useId } from "react";
 import {
   Area,
@@ -14,12 +16,15 @@ import {
 
 import type { Palette } from "@davflood/hazard/tokens";
 
+import { useLocale } from "@/lib/locale";
+
 type Props = {
   river: River;
   palette: Palette;
 };
 
 export function RiverTrendChart({ river, palette }: Props) {
+  const { strings: t, meta } = useLocale();
   const historyFill = `river-history-${useId().replace(/:/g, "")}`;
   const forecastFill = `river-forecast-${useId().replace(/:/g, "")}`;
   // Old cached responses did not carry todayDate and began with today. The
@@ -39,10 +44,10 @@ export function RiverTrendChart({ river, palette }: Props) {
     <div
       className="mt-3 h-36 w-full"
       role="img"
-      aria-label={`Davao River flow for the past six days, today at ${river.today.toFixed(0)} cubic metres per second, and the next six forecast days.`}
+      aria-label={fill(t.riverChart.aria, { q: river.today.toFixed(0) })}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 10, right: 3, bottom: 0, left: -22 }}>
+        <AreaChart data={points} margin={{ top: 16, right: 12, bottom: 0, left: -12 }}>
           <defs>
             <linearGradient id={historyFill} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={palette.tide} stopOpacity={0.34} />
@@ -56,7 +61,7 @@ export function RiverTrendChart({ river, palette }: Props) {
           <CartesianGrid stroke={palette.lifted} vertical={false} />
           <XAxis
             dataKey="date"
-            tickFormatter={shortDay}
+            tickFormatter={(iso: string) => shortDay(iso, meta.tag)}
             tick={{ fill: palette.inkDim, fontSize: 9 }}
             tickLine={false}
             axisLine={false}
@@ -81,7 +86,7 @@ export function RiverTrendChart({ river, palette }: Props) {
             x={todayDate}
             stroke={palette.tide}
             strokeWidth={1.5}
-            label={{ value: "NOW", fill: palette.tide, fontSize: 8, position: "top" }}
+            label={{ value: t.riverChart.now, fill: palette.tide, fontSize: 8, position: "top" }}
           />
           <Tooltip
             cursor={{ stroke: palette.tide, strokeOpacity: 0.45 }}
@@ -93,7 +98,7 @@ export function RiverTrendChart({ river, palette }: Props) {
               return (
                 <div className="bg-lifted rounded-lg px-2.5 py-1.5 shadow-lg">
                   <p className="text-ink-dim text-[10px]">
-                    {longDay(point.date)} · {isFuture ? "forecast" : point.date === todayDate ? "today" : "recent"}
+                    {longDay(point.date, meta.tag)} · {isFuture ? t.ui.forecast : point.date === todayDate ? t.ui.today : t.ui.recent}
                   </p>
                   <p className="text-ink text-[13px] font-semibold" data-numeric>
                     {point.discharge.toFixed(0)} <span className="text-ink-dim font-normal">m³/s</span>
@@ -131,16 +136,16 @@ export function RiverTrendChart({ river, palette }: Props) {
   );
 }
 
-function shortDay(iso: string): string {
+function shortDay(iso: string, tag: string): string {
   const date = new Date(`${iso}T00:00:00`);
   return Number.isNaN(date.getTime())
     ? iso
-    : date.toLocaleDateString("en-PH", { weekday: "short" });
+    : formatDate(date, tag, { weekday: "short" });
 }
 
-function longDay(iso: string): string {
+function longDay(iso: string, tag: string): string {
   const date = new Date(`${iso}T00:00:00`);
   return Number.isNaN(date.getTime())
     ? iso
-    : date.toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+    : formatDate(date, tag, { month: "short", day: "numeric" });
 }

@@ -58,9 +58,13 @@ export function asHazardProperties(
 }
 
 /** "0.5 – 1.5 m" / "over 1.5 m" — one formatter, every surface. */
-export function formatDepth(p: Pick<HazardProperties, "depth_min" | "depth_max">): string {
+/** `over` is the open-ended band in the reader's language, with {m} for the metres. */
+export function formatDepth(
+	p: Pick<HazardProperties, "depth_min" | "depth_max">,
+	over = "over {m} m",
+): string {
 	if (!p.depth_max || p.depth_max <= p.depth_min) {
-		return `over ${p.depth_min.toFixed(1)} m`;
+		return over.replace("{m}", p.depth_min.toFixed(1));
 	}
 	return `${p.depth_min.toFixed(1)} – ${p.depth_max.toFixed(1)} m`;
 }

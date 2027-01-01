@@ -6,6 +6,8 @@ import {
   type MapViewProps,
 } from "@/components/map/map-view-controls";
 
+import { useStrings } from "@/lib/locale";
+
 type Props = MapViewProps & {
   open: boolean;
   onClose: () => void;
@@ -20,6 +22,7 @@ type Props = MapViewProps & {
  * bottom-left corner of the map — see map-view-button.tsx.
  */
 export function MapViewSheet({ open, onClose, ...controls }: Props) {
+  const { mapView: t } = useStrings();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -35,7 +38,7 @@ export function MapViewSheet({ open, onClose, ...controls }: Props) {
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Close map view options"
+          aria-label={t.close}
           onClick={onClose}
           className="fixed inset-0 z-30 cursor-default bg-black/40"
         />
@@ -43,7 +46,7 @@ export function MapViewSheet({ open, onClose, ...controls }: Props) {
 
       <div
         role="dialog"
-        aria-label="Map view"
+        aria-label={t.title}
         aria-hidden={!open}
         data-open={open}
         // rendered rather than mounted on open so it can animate both ways;
@@ -52,11 +55,11 @@ export function MapViewSheet({ open, onClose, ...controls }: Props) {
         className="nf-viewsheet bg-deep/95 fixed inset-x-0 bottom-0 z-40 rounded-t-2xl px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-ink text-[13px] font-semibold">Map view</h2>
+          <h2 className="text-ink text-[13px] font-semibold">{t.title}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close map view options"
+            aria-label={t.close}
             className="text-ink-dim hover:text-ink -mr-1.5 rounded-lg p-1.5 transition"
           >
             <X className="size-4" />

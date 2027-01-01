@@ -54,6 +54,8 @@ import {
   useMapMarker,
   useMapMarkers,
 } from "@/components/map/use-map-marker";
+import { useLocale } from "@/lib/locale";
+import { fill } from "@davflood/hazard/strings";
 import { createFocusPin } from "@/components/map/focus-pin";
 import { createHomePin } from "@/components/map/home-pin";
 import { createNewsPin } from "@/components/map/news-pin";
@@ -179,6 +181,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
   },
   ref,
 ) {
+  const { strings, meta } = useLocale();
   const container = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -571,11 +574,12 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
           element: () =>
             createFocusPin({
               name: focus.name,
+              clearLabel: fill(strings.barangay.clear, { name: focus.name ?? "" }),
               onClear: () => onFocusClearRef.current?.(),
             }),
         }
       : null,
-    [focus, loaded],
+    [focus, loaded, strings],
   );
 
   /**
@@ -705,10 +709,15 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
     showNews && newsPins?.length
       ? newsPins.map((pin) => ({
           at: pin.center,
-          element: () => createNewsPin(pin, (p) => onOpenNewsRef.current?.(p)),
+          element: () => createNewsPin(
+              pin,
+              (p) => onOpenNewsRef.current?.(p),
+              strings.newsPin,
+              meta.tag,
+            ),
         }))
       : null,
-    [newsPins, showNews, loaded],
+    [newsPins, showNews, loaded, strings, meta],
   );
 
   /**
@@ -745,7 +754,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
           {failure ? (
             <>
               <span className="text-haz-high text-sm font-semibold">
-                The map could not load.
+                {strings.mapView.mapFailed}
               </span>
               <span className="text-ink-dim max-w-xs font-mono text-[11px] break-words">
                 {failure}
@@ -753,7 +762,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
             </>
           ) : (
             <span className="text-ink-dim text-sm font-semibold">
-              Loading the map…
+              {strings.mapView.mapLoading}
             </span>
           )}
         </div>

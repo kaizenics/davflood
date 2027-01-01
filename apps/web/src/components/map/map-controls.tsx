@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { useStrings } from "@/lib/locale";
+
 type Props = {
   onLocate: (center: LngLat) => void;
   onReset: () => void;
@@ -40,12 +42,13 @@ export function MapControls({
   immersive = false,
   onToggleImmersive,
 }: Props) {
+  const { controls: t, mapView } = useStrings();
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   function locate() {
     if (!("geolocation" in navigator)) {
-      setNotice("This browser can't share a location.");
+      setNotice(t.noGeolocation);
       return;
     }
     setLocating(true);
@@ -54,7 +57,7 @@ export function MapControls({
         setLocating(false);
         const point: LngLat = [pos.coords.longitude, pos.coords.latitude];
         if (!inBBox(point)) {
-          setNotice("You appear to be outside Davao City.");
+          setNotice(t.outside);
           return;
         }
         setNotice(null);
@@ -63,7 +66,7 @@ export function MapControls({
       () => {
         setLocating(false);
         // denial is a normal outcome, not an error — the map works without it
-        setNotice("Location is off. The map still works without it.");
+        setNotice(t.locationOff);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
@@ -89,7 +92,7 @@ export function MapControls({
       {onToggleImmersive && (
         <ControlButton
           label={
-            immersive ? "Show the panels again" : "Hide the panels — map only"
+            immersive ? t.showPanels : t.hidePanels
           }
           onClick={onToggleImmersive}
           active={immersive}
@@ -103,7 +106,7 @@ export function MapControls({
         inert={immersive || undefined}
         className="nf-chrome-stack flex flex-col items-end gap-2"
       >
-        <ControlButton label="Show my location" onClick={locate} disabled={locating}>
+        <ControlButton label={t.locate} onClick={locate} disabled={locating}>
           {locating ? (
             <Loader2 className="text-tide size-4 animate-spin" />
           ) : (
@@ -111,12 +114,12 @@ export function MapControls({
           )}
         </ControlButton>
 
-        <ControlButton label="Reset the view" onClick={onReset}>
+        <ControlButton label={t.reset} onClick={onReset}>
           <RotateCcw className="size-4" />
         </ControlButton>
 
         <ControlButton
-          label={terrain ? "Turn off 3D terrain" : "Turn on 3D terrain"}
+          label={terrain ? t.terrainOff : t.terrainOn}
           onClick={onToggleTerrain}
           active={terrain}
         >
@@ -126,7 +129,7 @@ export function MapControls({
         {onOpenMapView && (
           <div className="lg:hidden">
             <ControlButton
-              label="Map view — basemap, overlay and angle"
+              label={mapView.open}
               onClick={onOpenMapView}
               active={mapViewOpen}
             >
