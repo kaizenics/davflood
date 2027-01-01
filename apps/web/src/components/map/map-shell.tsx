@@ -93,11 +93,12 @@ export function MapShell({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<ScenarioYears>(DEFAULT_SCENARIO);
   const [selected, setSelected] = useState<HazardProperties | null>(null);
   const [terrain, setTerrain] = useState(true);
-  const [view, setView] = useState<"map" | "satellite">("satellite");
+  const [view, setView] = useState<"map" | "satellite">("map");
   const { theme } = useTheme();
   // satellite overrides the theme; otherwise the basemap follows it
   const basemap = view === "satellite" ? "satellite" : theme;
   const [showHazard, setShowHazard] = useState(true);
+  const [showBuildings, setShowBuildings] = useState(true);
   /* Flat by default, 3D on request.
      The extruded volumes answer "how deep" beautifully at street zoom and get
      in the way everywhere else: at city zoom they lean across the streets
@@ -353,7 +354,9 @@ export function MapShell({ children }: { children: ReactNode }) {
   };
 
   /* Null for a hand-edited `b` that names no barangay, which reads as the city. */
-  const barangay = (b && barangayBySlug(slugify(b))?.name) || null;
+  /* After mount only: the page is prerendered without `b`, and a mismatch makes
+     React rebuild the document, which drops the theme. */
+  const barangay = (mounted && b && barangayBySlug(slugify(b))?.name) || null;
 
   /**
    * The reading, built once and placed twice.
@@ -605,6 +608,7 @@ export function MapShell({ children }: { children: ReactNode }) {
               terrain={terrain}
               basemap={basemap}
               showHazard={showHazard}
+              showBuildings={showBuildings}
               extrude={extrude}
               landslide={landslide}
               showLandslide={showLandslide}
@@ -667,7 +671,7 @@ export function MapShell({ children }: { children: ReactNode }) {
               this is the corner that is free. On a phone it anchors to the
               top-left instead, where the reading is down in the sheet. Raised
               off the edge because the credits run wide enough to reach it. */}
-          <div className="pointer-events-none absolute top-4 left-4 flex flex-col items-start gap-2 lg:top-auto lg:bottom-16">
+          <div className="pointer-events-none absolute top-4 left-4 flex flex-col items-start gap-2 lg:top-auto lg:bottom-16 has-aria-expanded:z-20">
             {/* The key stays available in map-only mode.
                 It is not chrome — it is what makes the colours on the map
                 mean anything, and the landslide one carries the caveat that
@@ -694,6 +698,8 @@ export function MapShell({ children }: { children: ReactNode }) {
                 onBasemapChange={setView}
                 showHazard={showHazard}
                 onShowHazardChange={setShowHazard}
+                showBuildings={showBuildings}
+                onShowBuildingsChange={setShowBuildings}
                 extrude={extrude}
                 onExtrudeChange={setExtrude}
                 showRain={showRain}
@@ -734,6 +740,8 @@ export function MapShell({ children }: { children: ReactNode }) {
         onBasemapChange={setView}
         showHazard={showHazard}
         onShowHazardChange={setShowHazard}
+        showBuildings={showBuildings}
+        onShowBuildingsChange={setShowBuildings}
         extrude={extrude}
         onExtrudeChange={setExtrude}
         showRain={showRain}

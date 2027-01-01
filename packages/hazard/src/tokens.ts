@@ -48,16 +48,18 @@ export const colors = {
 	slideMed: "#c084fc",
 	slideHigh: "#a855f7",
 
-	/* basemap-only shades, same hue ramp */
-	water: "#0a2c3e",
-	waterDeep: "#052231",
-	land: "#0b1015",
-	road: "#292e34",
-	roadMajor: "#3e4349",
+	/* basemap-only shades: the same teal as the surfaces, so the flood colours
+	   are the only other hue on the map */
+	water: "#031216",
+	land: "#0c343e",
+	landUrban: "#104049",
+	road: "#1a5663",
+	roadSecondary: "#236876",
+	roadMajor: "#3a8795",
 	/** drawn under roads so the network reads as a network */
-	roadCasing: "#04070a",
-	building: "#161b21",
-	green: "#17291b",
+	roadCasing: "#0a2c35",
+	building: "#2a7480",
+	green: "#0a3a3c",
 } as const;
 
 /**
@@ -103,20 +105,18 @@ export const lightColors = {
 	slideMed: "#6b21a8",
 	slideHigh: "#3b0764",
 
-	/* basemap-only shades.
-	   `land` is deliberately a clear step darker than `abyss` and well clear of
-	   white: roads are drawn in white, so land has to be grey enough for the
-	   road network to read against it. The first pass had land #f1f4f6 against
-	   white roads — 1.07:1, which meant no visible roads at all. */
-	water: "#9cc3de",
-	waterDeep: "#7fadcd",
-	land: "#dfe5ea",
+	/* basemap-only shades: a street map. Roads stay white and blue-grey, never
+	   the usual yellow, because amber means flood here. */
+	water: "#9fd0e6",
+	land: "#eef1f0",
+	landUrban: "#e6eaec",
 	road: "#ffffff",
-	roadMajor: "#ffffff",
+	roadSecondary: "#ffffff",
+	roadMajor: "#b9c9de",
 	/** must be clearly darker than `land`, or the casing does nothing */
-	roadCasing: "#a5b3bf",
-	building: "#ccd3da",
-	green: "#d3e5cf",
+	roadCasing: "#b4bfca",
+	building: "#ffffff",
+	green: "#cbe3cd",
 } as const;
 
 export type Theme = "dark" | "light";

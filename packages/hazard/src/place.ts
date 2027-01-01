@@ -1,5 +1,5 @@
 import type { LngLat } from "./geo";
-import { ringsContain } from "./safe-ground";
+import { featuresAt } from "./safe-ground";
 import { asHazardProperties } from "./schema";
 import type { HazardProperties } from "./schema";
 
@@ -23,11 +23,8 @@ export type SavedPlace = {
 };
 
 /**
- * The zone containing this point, or null if the model leaves it dry.
- *
- * Linear over the collection, like nearestEvacuation and for the same reason:
- * it runs once when a place is saved and once per scenario change, not per
- * frame, and an index would be a cache to invalidate for no measurable gain.
+ * The zone containing this point, or null if the model leaves it dry. Where
+ * bands overlap along an edge, the deepest one.
  *
  * Null is a real and good answer — "this scenario does not flood your place"
  * is the sentence most people are hoping for — so callers must render it
@@ -35,24 +32,19 @@ export type SavedPlace = {
  */
 export function zoneAt(
   fc: GeoJSON.FeatureCollection,
-  [lng, lat]: LngLat,
+  at: LngLat,
 ): HazardProperties | null {
-  for (const feature of fc.features) {
-    const geometry = feature.geometry;
-    if (!geometry) continue;
+  return deepest(featuresAt(fc, at));
+}
 
-    const polygons: GeoJSON.Position[][][] =
-      geometry.type === "Polygon"
-        ? [geometry.coordinates]
-        : geometry.type === "MultiPolygon"
-          ? geometry.coordinates
-          : [];
-
-    for (const rings of polygons) {
-      if (!ringsContain(rings, lng, lat)) continue;
-      const props = asHazardProperties(feature.properties);
-      if (props) return props;
-    }
+/** The most severe hazard zone among these features. */
+export function deepest(
+  features: { properties: unknown }[],
+): HazardProperties | null {
+  let worst: HazardProperties | null = null;
+  for (const f of features) {
+    const p = asHazardProperties(f.properties);
+    if (p && (!worst || p.depth_min > worst.depth_min)) worst = p;
   }
-  return null;
+  return worst;
 }

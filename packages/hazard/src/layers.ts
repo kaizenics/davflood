@@ -5,7 +5,7 @@ import type {
 
 import { landslideColorFor, landslideOrder } from "./landslide";
 import { rainColorsFor } from "./rain-grid";
-import { FIRST_LABEL_LAYER } from "./style";
+import { BUILDING_LAYER } from "./style";
 import { hazardColorFor, hazardOrder } from "./tiers";
 import { colorsFor } from "./tokens";
 import type { Theme } from "./tokens";
@@ -37,6 +37,8 @@ export type HazardLayerOptions = {
 	fillOpacity?: number;
 	/** picks the hazard ramp — must match what the legend shows */
 	theme?: Theme;
+	/** buildings carry the colour up close, so the ground can step back */
+	buildings?: boolean;
 	/** render zones as extruded volumes, height driven by expected depth */
 	extrude?: boolean;
 };
@@ -114,6 +116,7 @@ export function hazardLayers(
 		selectedZoneId = null,
 		fillOpacity = 0.45,
 		theme = "dark",
+		buildings = false,
 		extrude = false,
 	} = options;
 
@@ -156,6 +159,8 @@ export function hazardLayers(
 							fillOpacity * 0.8,
 							14,
 							fillOpacity,
+							15,
+							buildings ? fillOpacity * 0.6 : fillOpacity,
 						],
 					},
 				} as LayerSpecification),
@@ -249,8 +254,8 @@ export function hazardLayers(
  * handed off to a maps app that owns the roads (see evacuation.ts).
  */
 
-/** Hazard sits under labels but over everything else. */
-export const HAZARD_BEFORE_ID = FIRST_LABEL_LAYER;
+/** Hazard sits under the buildings and labels but over everything else. */
+export const HAZARD_BEFORE_ID = BUILDING_LAYER;
 
 /**
  * The rain grid: flat squares under the hazard polygons.

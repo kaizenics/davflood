@@ -1,5 +1,6 @@
 import {
   Box,
+  Building2,
   CloudRain,
   Eye,
   EyeOff,
@@ -19,6 +20,8 @@ type Props = {
   onBasemapChange: (b: "map" | "satellite") => void;
   showHazard: boolean;
   onShowHazardChange: (v: boolean) => void;
+  showBuildings: boolean;
+  onShowBuildingsChange: (v: boolean) => void;
   extrude: boolean;
   onExtrudeChange: (v: boolean) => void;
   showRain: boolean;
@@ -44,6 +47,8 @@ export function MapLayers({
   onBasemapChange,
   showHazard,
   onShowHazardChange,
+  showBuildings,
+  onShowBuildingsChange,
   extrude,
   onExtrudeChange,
   showRain,
@@ -101,6 +106,25 @@ export function MapLayers({
           )
         }
       />
+
+      <div>
+        <SwitchRow
+          checked={showBuildings}
+          onChange={onShowBuildingsChange}
+          label={t.buildings}
+          icon={
+            <Building2
+              className={`size-4 shrink-0 ${showBuildings ? "text-tide" : "text-ink-dim"}`}
+              aria-hidden="true"
+            />
+          }
+        />
+        {showBuildings && (
+          <p className="text-ink-dim mt-1 pr-10 pl-[26px] text-[11px] leading-snug">
+            {t.buildingsNote}
+          </p>
+        )}
+      </div>
 
       {/* The second hazard.
           Its own row rather than a mode of the flood overlay, because the two

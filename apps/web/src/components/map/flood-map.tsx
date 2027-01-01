@@ -11,10 +11,14 @@ import {
   landslideLayers,
   rainLayers,
 } from "@davflood/hazard/layers";
-import { asHazardProperties } from "@davflood/hazard/schema";
+import { deepest, zoneAt } from "@davflood/hazard/place";
 import type { HazardProperties } from "@davflood/hazard/schema";
 import type { ScenarioYears } from "@davflood/hazard/scenarios";
-import { TERRAIN_EXAGGERATION, buildBaseStyle } from "@davflood/hazard/style";
+import {
+  BUILDING_LAYER,
+  TERRAIN_EXAGGERATION,
+  buildBaseStyle,
+} from "@davflood/hazard/style";
 import type { BasemapKind } from "@davflood/hazard/style";
 import { colors } from "@davflood/hazard/tokens";
 /* Imported, not fetched: ~48 KB of outline, which is small enough to sit in
@@ -38,8 +42,11 @@ import {
   useState,
 } from "react";
 
+import { trackBuildings } from "@/components/map/buildings";
+import { PHOTO_BUILDINGS_LAYER, PhotoBuildings } from "@/components/map/photo-buildings";
 import {
   applyBarangayFocus,
+  applyBuildings,
   applyHazardVisibility,
   applyLandslideVisibility,
   applyRainVisibility,
@@ -127,6 +134,8 @@ type Props = {
   basemap?: BasemapKind;
   /** hide the hazard overlay to read what is underneath it */
   showHazard?: boolean;
+  /** 3D buildings, coloured by the flood band they stand in */
+  showBuildings?: boolean;
   /** draw zones as depth-extruded volumes instead of flat fills */
   extrude?: boolean;
   /** fires on every camera pitch change, including drag gestures */
@@ -163,6 +172,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
     terrain = true,
     basemap = "dark",
     showHazard = true,
+    showBuildings = true,
     extrude = false,
     onPitchChange,
     focus = null,
@@ -208,6 +218,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
   const terrainRef = useRef(terrain);
   const basemapRef = useRef(basemap);
   const showHazardRef = useRef(showHazard);
+  const showBuildingsRef = useRef(showBuildings);
   const extrudeRef = useRef(extrude);
   const onPitchChangeRef = useRef(onPitchChange);
   const onFocusClearRef = useRef(onFocusClear);
@@ -227,6 +238,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
     terrainRef.current = terrain;
     basemapRef.current = basemap;
     showHazardRef.current = showHazard;
+    showBuildingsRef.current = showBuildings;
     extrudeRef.current = extrude;
     onPitchChangeRef.current = onPitchChange;
     onFocusClearRef.current = onFocusClear;
@@ -398,6 +410,7 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
         rebuildHazardLayers(m, {
           basemap: basemapRef.current,
           extrude: extrudeRef.current,
+          buildings: showBuildingsRef.current,
         });
 
         /* The city outline, added last so it sits above both the rain grid
@@ -439,11 +452,25 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
     m.on("click", (e) => {
       const layers = HAZARD_FILL_LAYER_IDS.filter((id) => m.getLayer(id));
       if (layers.length === 0) return;
+
+      /* A tap on a wall lands on the ground behind it, so a building answers
+         for where it stands — the same lookup that gave it its colour. */
+      const [building] =
+        showHazardRef.current && m.getLayer(BUILDING_LAYER)
+          ? m.queryRenderedFeatures(e.point, { layers: [BUILDING_LAYER] })
+          : [];
+      if (building) {
+        const at: LngLat = [building.properties["lng"], building.properties["lat"]];
+        const zone = zoneAt(dataRef.current, at);
+        onSelectRef.current(zone, zone && at);
+        return;
+      }
+
       const hits = m.queryRenderedFeatures(e.point, { layers });
-      // fills draw low -> high, so the last hit is the most severe zone
-      const top = hits[hits.length - 1];
+      const zone = deepest(hits);
+      const top = hits.find((h) => h.properties["zone_id"] === zone?.zone_id);
       onSelectRef.current(
-        top ? (asHazardProperties(top.properties) ?? null) : null,
+        zone,
         top ? originOf(top, [e.lngLat.lng, e.lngLat.lat]) : null,
       );
     });
@@ -545,13 +572,50 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
   useEffect(() => {
     const m = map.current;
     if (!m || !m.getSource(SOURCE_HAZARD)) return;
-    rebuildHazardLayers(m, { basemap, extrude });
+    rebuildHazardLayers(m, { basemap, extrude, buildings: showBuildings });
     // the hazard layers just took the top slot back — see rebuildBoundaryLayers
     rebuildBoundaryLayers(m, basemap, focus?.name ?? null);
     applySelection(m, selectedZoneId);
     applyHazardVisibility(m, showHazard);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [extrude]);
+  }, [extrude, showBuildings]);
+
+  const photo = useRef<PhotoBuildings | null>(null);
+  useEffect(() => {
+    if (map.current) {
+      applyBuildings(map.current, { basemap, visible: showBuildings, tinted: showHazard });
+      if (photo.current) photo.current.tinted = showHazard;
+    }
+  }, [basemap, showBuildings, showHazard, layerEpoch]);
+
+  /* Nothing is drawn until the polygons arrive: an uncoloured building reads
+     as a dry one. layerEpoch because a basemap swap empties the source. */
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded || !showBuildings || data.features.length === 0) return;
+
+    if (basemapRef.current === "satellite") {
+      const layer = new PhotoBuildings();
+      layer.tinted = showHazardRef.current;
+      try {
+        m.addLayer(layer, BUILDING_LAYER);
+        // still there to answer taps, just not drawn
+        m.setPaintProperty(BUILDING_LAYER, "fill-extrusion-opacity", 0);
+        photo.current = layer;
+      } catch (err) {
+        // the plain blocks stay, which is what a weak GPU gets
+        console.error("[FloodMap] photo buildings unavailable:", err);
+      }
+    }
+    const stop = trackBuildings(m, data, photo.current);
+    return () => {
+      stop();
+      photo.current = null;
+      if (map.current === m && m.getLayer(PHOTO_BUILDINGS_LAYER)) {
+        m.removeLayer(PHOTO_BUILDINGS_LAYER);
+      }
+    };
+  }, [data, showBuildings, loaded, layerEpoch]);
 
   /**
    * Pin the requested place, and fly to it in the effect below.
@@ -732,8 +796,12 @@ export const FloodMap = forwardRef<FloodMapHandle, Props>(function FloodMap(
       firstBasemap.current = false;
       return;
     }
+    // terrain drawn against a half-loaded style throws; initLayers restores it
+    map.current?.setTerrain(null);
     map.current?.setStyle(
       buildBaseStyle({ basemap, terrain: false }) as maplibregl.StyleSpecification,
+      // a diff would keep the old style and skip `style.load`
+      { diff: false },
     );
   }, [basemap]);
 
