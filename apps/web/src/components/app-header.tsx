@@ -42,14 +42,17 @@ export function AppHeader() {
 
   return (
     // above the map sheet, which is z-30 — the menu must never open behind it
-    <header className="border-hairline bg-abyss/90 sticky top-0 z-40 shrink-0 border-b backdrop-blur-xl lg:hidden">
-      <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+    <header className="bg-abyss/90 sticky top-0 z-40 shrink-0 backdrop-blur-xl lg:hidden">
+      <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 sm:px-6">
         <Link to="/" aria-label="DavFlood — home" className="min-w-0 flex-1">
           <Wordmark />
         </Link>
 
         <LocaleToggle />
-        <GithubLink />
+        {/* the narrowest phones need the room for the name; the menu has it too */}
+        <span className="hidden min-[22.5rem]:block">
+          <GithubLink />
+        </span>
         <ThemeToggle />
 
         <button
@@ -58,7 +61,7 @@ export function AppHeader() {
           aria-label={menuOpen ? ui.closeMenu : ui.openMenu}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
-          className="border-hairline text-ink-dim hover:text-ink flex size-8 shrink-0 items-center justify-center rounded-full border transition"
+          className="bg-deep text-ink-dim hover:text-ink hover:bg-lifted flex size-8 shrink-0 items-center justify-center rounded-[10px] transition"
         >
           {menuOpen ? (
             <X className="size-4" aria-hidden="true" />
@@ -81,7 +84,7 @@ export function AppHeader() {
           <nav
             id="mobile-nav"
             aria-label="Main"
-            className="nf-menu border-hairline bg-abyss/95 absolute inset-x-0 top-full z-40 border-b backdrop-blur-xl"
+            className="nf-menu bg-deep absolute inset-x-0 top-full z-40 rounded-b-2xl shadow-xl"
           >
             <ul className="px-3 py-2">
               {/* First, above the five. On a phone this menu is the whole
@@ -91,19 +94,18 @@ export function AppHeader() {
                 <Link
                   to="/emergency"
                   onClick={() => setMenuOpen(false)}
-                  className="border-haz-high/40 bg-haz-high/8 flex items-center gap-2.5 rounded-xl border px-3 py-3 transition"
-                  activeProps={{ className: "!bg-haz-high/16" }}
+                  className="bg-sos text-sos-ink flex items-center gap-2.5 rounded-xl px-3 py-3 transition"
                 >
                   <Phone
-                    className="text-haz-high size-4 shrink-0"
+                    className="size-4 shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="text-ink text-[15px] font-semibold">
+                  <span className="text-[15px] font-semibold">
                     {ui.emergencyHotlines}
                   </span>
                   <span
                     data-numeric
-                    className="text-haz-high ml-auto text-[15px] font-bold"
+                    className="ml-auto text-[17px] font-bold"
                   >
                     911
                   </span>
@@ -129,7 +131,7 @@ export function AppHeader() {
                   href={RELEASES_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-ink-dim border-hairline/60 mt-1 flex items-baseline justify-between gap-3 border-t px-3 py-3 text-[13px]"
+                  className="text-ink-dim mt-3 flex items-baseline justify-between gap-3 px-3 py-3 text-[13px]"
                 >
                   {ui.whatsNew} ↗
                   {currentVersion && (

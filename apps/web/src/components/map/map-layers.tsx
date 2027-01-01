@@ -196,7 +196,7 @@ function SwitchRow({
       <span className="text-ink flex-1 text-[12.5px] font-medium">{label}</span>
       <span
         className={`relative h-[18px] w-8 shrink-0 rounded-full transition ${
-          checked ? "bg-tide" : "bg-hairline"
+          checked ? "bg-tide" : "bg-lifted"
         }`}
       >
         <span

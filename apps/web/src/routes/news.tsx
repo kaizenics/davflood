@@ -66,9 +66,9 @@ function NewsScreen() {
       <div className="px-5">
         {pending ? (
           // the shape of the list it is standing in for, so nothing jumps
-          <ul aria-busy="true" aria-label={ui.loadingReports} className="divide-hairline/60 divide-y">
+          <ul aria-busy="true" aria-label={ui.loadingReports} className="space-y-2">
             {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="flex gap-3 py-3.5">
+              <li key={i} className="bg-deep flex gap-3 rounded-2xl p-3.5">
                 <Skeleton className="size-16 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1 space-y-2 pt-0.5">
                   <Skeleton className="h-3.5 w-full" />
@@ -92,7 +92,7 @@ function NewsScreen() {
             </p>
           </div>
         ) : (
-          <ul className="divide-hairline/60 divide-y">
+          <ul className="space-y-2">
             {/* Keyed on the title, which is what `mergeNews` dedupes on and
                 therefore the only field guaranteed unique here. Two sources
                 can carry one story under different URLs — and, less often,
@@ -123,7 +123,7 @@ function Report({ item }: { item: NewsItem }) {
   const { strings, meta } = useLocale();
 
   return (
-    <li className="py-3.5">
+    <li className="bg-deep rounded-2xl p-3.5">
       <div className="flex gap-3">
         {item.image && (
           <a
@@ -144,7 +144,7 @@ function Report({ item }: { item: NewsItem }) {
                 // a story that outlives its picture is still a story
                 e.currentTarget.style.display = "none";
               }}
-              className="border-hairline/60 bg-raised h-16 w-20 rounded-lg border object-cover"
+              className="bg-raised h-16 w-20 rounded-lg object-cover"
             />
           </a>
         )}
@@ -156,7 +156,7 @@ function Report({ item }: { item: NewsItem }) {
             rel="noopener noreferrer"
             className="group"
           >
-            <h2 className="text-ink group-hover:text-tide text-[13.5px] leading-snug font-semibold text-balance transition">
+            <h2 className="text-ink group-hover:text-tide line-clamp-3 text-[13.5px] leading-snug font-semibold transition">
               {item.title}
               <ExternalLink
                 className="ml-1 inline size-3 align-[-1px] opacity-60"
@@ -181,7 +181,7 @@ function Report({ item }: { item: NewsItem }) {
                 lat: item.center[1],
                 b: item.barangay,
               }}
-              className="border-hairline text-ink-dim hover:text-ink hover:border-tide rounded-pill mt-2 inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10.5px] font-medium transition"
+              className="bg-raised text-ink-dim hover:text-ink hover:bg-lifted rounded-pill mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 text-[10.5px] font-medium transition"
             >
               <MapPin className="size-3" aria-hidden="true" />
               {fill(strings.ui.onTheMap, { name: item.barangay })}

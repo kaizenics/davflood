@@ -126,7 +126,7 @@ export function RiverChannel({ river }: { river: River }) {
           <text x="300" y={TOP - 4} textAnchor="end" className="fill-ink-dim" fontSize="9">
             {ui.channelHigh}
           </text>
-          <line x1="24" x2="296" y1={TOP} y2={TOP} className="stroke-hairline" />
+          <line x1="24" x2="296" y1={TOP} y2={TOP} className="stroke-lifted" />
         </svg>
 
         <div className="pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 text-center" data-numeric>

@@ -44,7 +44,7 @@ export function FloodNews() {
     <div>
       <div className="flex items-center gap-2.5">
         <Newspaper className="text-ink-dim size-4 shrink-0" aria-hidden="true" />
-        <h2 className="text-ink flex-1 text-[12.5px] font-semibold">
+        <h2 className="text-ink flex-1 text-[13px] font-semibold">
           {ui.inTheNews}
         </h2>
       </div>
@@ -60,7 +60,7 @@ export function FloodNews() {
             >
               {item.image && <Thumb src={item.image} />}
               <span className="min-w-0 flex-1">
-                <span className="text-ink group-hover:text-tide block text-[12px] leading-snug font-medium transition">
+                <span className="text-ink group-hover:text-tide line-clamp-2 text-[12px] leading-snug font-medium transition">
                   {item.title}
                   <ExternalLink
                     className="ml-1 inline size-3 align-[-1px] opacity-60"
@@ -80,7 +80,7 @@ export function FloodNews() {
       {items.length > SHOWN && (
         <Link
           to="/news"
-          className="border-hairline text-ink-dim hover:text-ink hover:border-tide rounded-pill mt-3 flex items-center justify-center gap-1.5 border px-3 py-1.5 text-[11px] font-medium transition"
+          className="bg-raised text-ink-dim hover:text-ink hover:bg-lifted rounded-pill mt-3 flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium transition"
         >
           {fill(ui.showAllReports, { n: items.length })}
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -116,7 +116,7 @@ function Thumb({ src }: { src: string }) {
       onError={(e) => {
         e.currentTarget.style.display = "none";
       }}
-      className="border-hairline/60 bg-raised size-14 shrink-0 rounded-lg border object-cover"
+      className="bg-raised size-14 shrink-0 rounded-lg object-cover"
     />
   );
 }

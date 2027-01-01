@@ -12,7 +12,7 @@ import { ArrowLeft, MapPin, Mountain, Navigation, Phone } from "lucide-react";
 
 import { ScenarioCompare } from "@/components/map/scenario-compare";
 import { DraftNotice } from "@/components/locale-controls";
-import { hazardBg, hazardText } from "@/lib/hazard-classes";
+import { hazardText } from "@/lib/hazard-classes";
 import { useStrings } from "@/lib/locale";
 
 type Props = {
@@ -28,6 +28,8 @@ type Props = {
   /** nearest public building the scenario does not flood */
   evacuation?: NearestSite | null;
   onShowEvacuation?: () => void;
+  /** the barangay that closing returns to; the whole city when null */
+  backTo?: string | null;
 };
 
 /**
@@ -38,7 +40,7 @@ type Props = {
  *
  * Order is deliberate: WHERE, HOW DEEP, WHAT IT MEANS, WHAT TO DO.
  *
- * The severity colour is load-bearing here — stripe, figure and label all
+ * The severity colour is load-bearing here — figure and label both
  * carry it — because this block is a hazard statement. Everything around it
  * stays on the brand accent for exactly the same reason.
  */
@@ -51,6 +53,7 @@ export function ZonePanel({
   onShowSafeGround,
   evacuation,
   onShowEvacuation,
+  backTo,
 }: Props) {
   const scenario = scenarioByYears[zone.scenario];
 
@@ -63,20 +66,15 @@ export function ZonePanel({
   return (
     <section
       aria-label={`Selected zone in Barangay ${zone.barangay}`}
-      className="relative px-5 pt-4 pb-5"
+      className="px-5 pt-4 pb-5"
     >
-      <span
-        className={`${hazardBg[zone.hazard]} absolute top-0 bottom-0 left-0 w-[3px]`}
-        aria-hidden="true"
-      />
-
       <button
         type="button"
         onClick={onClose}
         className="text-ink-dim hover:text-ink -ml-1 flex items-center gap-1.5 rounded px-1 py-0.5 text-[11px] font-medium transition"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Back to the whole city
+        Back to {backTo ? `Brgy. ${backTo}` : "the whole city"}
       </button>
 
       <h2 className="text-ink mt-2 text-[15px] leading-snug font-semibold text-balance">
@@ -107,7 +105,7 @@ export function ZonePanel({
           to be believed about the part they cannot see. Absent rather than
           zero when the DEM has no answer — zero is a real elevation here. */}
       {elevation !== null && elevation !== undefined && (
-        <div className="border-hairline/60 mt-3 border-t pt-2.5">
+        <div className="mt-4">
           <p className="text-ink flex items-center gap-1.5 text-[12px] font-medium">
             <Mountain
               className="text-ink-dim size-3.5 shrink-0"
@@ -133,7 +131,7 @@ export function ZonePanel({
         {band.human}
       </p>
 
-      <div className="border-hairline/60 mt-3.5 border-t pt-3">
+      <div className="bg-raised mt-4 rounded-xl p-3.5">
         <p className="text-ink text-[12.5px] leading-relaxed">
           <span className="text-ink font-semibold">What to do: </span>
           {band.action}
@@ -149,7 +147,7 @@ export function ZonePanel({
           better one than the silence that was here before — and the wording
           has to carry what it leaves out. */}
       {safeGround && (
-        <div className="border-hairline/60 mt-3 border-t pt-3">
+        <div className="bg-raised mt-2 rounded-xl p-3.5">
           <div className="flex items-baseline gap-2">
             <p className="text-ink flex-1 text-[12.5px] leading-relaxed">
               <span className="font-semibold">Out of the water: </span>
@@ -159,7 +157,7 @@ export function ZonePanel({
               <button
                 type="button"
                 onClick={onShowSafeGround}
-                className="border-hairline text-ink-dim hover:text-ink hover:border-tide rounded-pill flex shrink-0 items-center gap-1 border px-2 py-0.5 text-[10.5px] font-medium transition"
+                className="bg-lifted text-ink hover:text-tide rounded-pill flex shrink-0 items-center gap-1 px-2 py-0.5 text-[10.5px] font-medium transition"
               >
                 <Navigation className="size-3" aria-hidden="true" />
                 Show
@@ -174,8 +172,8 @@ export function ZonePanel({
       )}
 
       {evacuation && (
-        <div className="border-hairline/60 mt-3 border-t pt-3">
-          <p className="text-ink-dim text-[10px] font-semibold tracking-[0.13em] uppercase">
+        <div className="bg-raised mt-2 rounded-xl p-3.5">
+          <p className="text-ink-dim text-[12px] font-semibold">
             Somewhere to go
           </p>
           <p className="text-ink mt-1.5 text-[13px] leading-snug font-semibold text-balance">
@@ -191,7 +189,7 @@ export function ZonePanel({
               <button
                 type="button"
                 onClick={onShowEvacuation}
-                className="border-hairline text-ink hover:border-tide rounded-pill flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-semibold transition"
+                className="bg-lifted text-ink hover:text-tide rounded-pill flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition"
               >
                 <MapPin className="size-3.5" aria-hidden="true" />
                 Show on map
@@ -219,18 +217,18 @@ export function ZonePanel({
               end at the exact moment somebody needs the next step. */}
           <Link
             to="/emergency"
-            className="border-haz-high/40 bg-haz-high/8 hover:bg-haz-high/14 mt-2.5 flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition"
+            className="bg-sos text-sos-ink mt-3 flex items-center gap-2 rounded-xl px-3 py-2 transition hover:brightness-110"
           >
             <Phone
-              className="text-haz-high size-3.5 shrink-0"
+              className="size-3.5 shrink-0"
               aria-hidden="true"
             />
-            <span className="text-ink text-[11px] font-semibold">
+            <span className="text-[11px] font-semibold">
               Hotlines &amp; official centres
             </span>
             <span
               data-numeric
-              className="text-haz-high ml-auto text-[11px] font-bold"
+              className="ml-auto text-[12px] font-bold"
             >
               911
             </span>

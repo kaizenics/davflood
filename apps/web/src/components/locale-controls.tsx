@@ -18,7 +18,7 @@ export function LocaleToggle() {
       <DropdownMenu.Trigger
         aria-label={`${strings.ui.language}: ${meta.endonym}`}
         title={`${strings.ui.language}: ${meta.endonym}`}
-        className="border-hairline/80 bg-deep text-ink-dim hover:text-ink hover:border-tide/60 data-[state=open]:border-tide/60 data-[state=open]:text-ink flex h-8 shrink-0 items-center gap-1 rounded-[10px] border px-2 text-[10.5px] font-semibold transition active:scale-95"
+        className="bg-deep text-ink-dim hover:text-ink hover:bg-lifted data-[state=open]:bg-lifted data-[state=open]:text-ink flex h-8 shrink-0 items-center gap-1 rounded-[10px] px-2 text-[10.5px] font-semibold transition active:scale-95"
       >
         <Languages className="size-3.5 shrink-0" aria-hidden="true" />
         {meta.short}
@@ -30,7 +30,7 @@ export function LocaleToggle() {
           align="end"
           sideOffset={6}
           // above the mobile header (z-40) and the map sheet
-          className="nf-menu border-hairline bg-deep/95 z-50 min-w-44 rounded-xl border p-1 shadow-xl backdrop-blur-xl"
+          className="nf-menu bg-raised z-50 min-w-44 rounded-xl p-1 shadow-xl"
         >
           <DropdownMenu.RadioGroup
             value={meta.id}
@@ -41,7 +41,7 @@ export function LocaleToggle() {
                 key={l.id}
                 value={l.id}
                 lang={l.tag}
-                className="text-ink data-[highlighted]:bg-raised flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] outline-none"
+                className="text-ink data-[highlighted]:bg-lifted flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] outline-none"
               >
                 <span className="flex size-3.5 shrink-0 items-center justify-center">
                   <DropdownMenu.ItemIndicator>
@@ -93,7 +93,7 @@ export function DraftNotice({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <aside className="border-haz-med/45 bg-haz-med/10 mt-4 rounded-2xl border px-3.5 py-3">
+    <aside className="bg-haz-med/15 mt-4 rounded-2xl px-3.5 py-3">
       <p className="text-ink flex gap-2.5 text-[12px] leading-relaxed">
         <Languages
           className="text-haz-med mt-[2px] size-4 shrink-0"

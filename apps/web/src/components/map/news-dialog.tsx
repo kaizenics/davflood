@@ -47,7 +47,7 @@ export function NewsDialog({ pin, onClose }: Props) {
 
         <ul className="mt-4 space-y-3.5">
           {pin.items.map((item) => (
-            <li key={item.title} className="border-hairline/60 border-b pb-3.5 last:border-0 last:pb-0">
+            <li key={item.title}>
               <a
                 href={item.url}
                 target="_blank"
@@ -64,11 +64,11 @@ export function NewsDialog({ pin, onClose }: Props) {
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
-                    className="border-hairline/60 bg-raised size-20 shrink-0 rounded-lg border object-cover"
+                    className="bg-raised size-20 shrink-0 rounded-lg object-cover"
                   />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="text-ink group-hover:text-tide block text-[13px] leading-snug font-medium transition">
+                  <span className="text-ink group-hover:text-tide line-clamp-3 text-[13px] leading-snug font-medium transition">
                     {item.title}
                     <ExternalLink
                       className="ml-1 inline size-3 align-[-1px] opacity-60"

@@ -55,7 +55,7 @@ function BarangaysScreen() {
 
   return (
     <div className="pb-8">
-      <header className="bg-deep/95 border-hairline/60 sticky top-0 z-10 border-b px-5 pt-6 pb-4 backdrop-blur-xl">
+      <header className="bg-abyss/95 sticky top-0 z-10 px-5 pt-6 pb-4 backdrop-blur-xl">
         <h1 className="text-ink text-[1.7rem] leading-[1.15] font-semibold tracking-tight">
           Find your barangay
         </h1>
@@ -64,7 +64,7 @@ function BarangaysScreen() {
           map there.
         </p>
 
-        <div className="border-hairline bg-raised/60 rounded-pill mt-3.5 flex items-center gap-2.5 border px-4">
+        <div className="bg-deep focus-within:outline-tide rounded-pill mt-3.5 flex items-center gap-2.5 px-4 focus-within:outline-2">
           <Search className="text-ink-dim size-4 shrink-0" aria-hidden="true" />
           <input
             value={query}
@@ -93,7 +93,7 @@ function BarangaysScreen() {
             No barangay matches “{query}”.
           </p>
         ) : (
-          <ul>
+          <ul className="space-y-1.5">
             {results.map((b) => (
               <li key={b.name}>
                 {/* A link, not a button. It was a navigate() call, which
@@ -109,9 +109,9 @@ function BarangaysScreen() {
                 <Link
                   to="/"
                   search={{ lng: b.center[0], lat: b.center[1], b: b.name }}
-                  className="border-hairline/60 hover:bg-raised/40 -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 border-b px-2 py-3 text-left transition"
+                  className="bg-deep hover:bg-raised group flex items-center gap-3 rounded-xl px-3 py-3 text-left transition"
                 >
-                  <span className="border-hairline bg-raised/60 flex size-8 shrink-0 items-center justify-center rounded-full border">
+                  <span className="bg-raised group-hover:bg-lifted flex size-8 shrink-0 items-center justify-center rounded-[10px] transition">
                     {b.poblacion ? (
                       <Building2 className="text-tide size-4" aria-hidden="true" />
                     ) : (

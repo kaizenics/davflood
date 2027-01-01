@@ -53,7 +53,7 @@ export function RiverTrendChart({ river, palette }: Props) {
               <stop offset="100%" stopColor={palette.inkDim} stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke={palette.hairline} vertical={false} />
+          <CartesianGrid stroke={palette.lifted} vertical={false} />
           <XAxis
             dataKey="date"
             tickFormatter={shortDay}
@@ -91,7 +91,7 @@ export function RiverTrendChart({ river, palette }: Props) {
               if (!point) return null;
               const isFuture = point.date > todayDate;
               return (
-                <div className="border-hairline bg-abyss rounded-lg border px-2.5 py-1.5 shadow-lg">
+                <div className="bg-lifted rounded-lg px-2.5 py-1.5 shadow-lg">
                   <p className="text-ink-dim text-[10px]">
                     {longDay(point.date)} · {isFuture ? "forecast" : point.date === todayDate ? "today" : "recent"}
                   </p>

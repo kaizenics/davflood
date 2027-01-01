@@ -60,17 +60,11 @@ export function ConditionsCard() {
     setChoice(open === which ? null : which);
 
   return (
-    <section className="bg-deep border-hairline/70 rounded-card overflow-hidden border">
+    <section className="bg-deep rounded-card overflow-hidden">
       <div className="px-4 pt-3.5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-ink-dim flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.14em] uppercase">
-            <span className="relative flex size-1.5" aria-hidden="true">
-              <span className="bg-tide absolute inset-0 rounded-full motion-safe:animate-ping motion-safe:opacity-60" />
-              <span className="bg-tide relative size-1.5 rounded-full" />
-            </span>
-            {ui.rightNow}
-          </h2>
-          <span className="text-ink-dim/80 text-[10.5px]">{ui.liveForecasts}</span>
+          <h2 className="text-ink text-[13px] font-semibold">{ui.rightNow}</h2>
+          <span className="text-ink-dim text-[11px]">{ui.liveForecasts}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -169,11 +163,9 @@ function Tile({
       aria-expanded={open}
       aria-controls={`conditions-${id}`}
       className={cn(
-        "group relative flex min-w-0 flex-col rounded-[14px] border p-3 text-left transition",
+        "group relative flex min-w-0 flex-col rounded-[14px] p-3 text-left transition",
         "disabled:cursor-default disabled:opacity-70",
-        open
-          ? "border-tide/50 bg-tide/8"
-          : "border-hairline/70 bg-raised/40 enabled:hover:border-hairline enabled:hover:bg-raised/70",
+        open ? "bg-lifted" : "bg-raised enabled:hover:bg-lifted",
         "enabled:active:scale-[0.98]",
       )}
     >
@@ -181,7 +173,7 @@ function Tile({
         <span
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-lg",
-            disabled ? "bg-raised" : "bg-tide/14",
+            disabled ? "bg-lifted" : "bg-tide/14",
           )}
         >
           <Icon
@@ -219,8 +211,8 @@ function Tile({
       {badge && (
         <span
           className={cn(
-            "mt-2.5 self-start rounded-md px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.08em] uppercase",
-            loud ? "bg-tide text-abyss" : "bg-tide/14 text-tide",
+            "mt-2.5 self-start rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
+            loud ? "bg-tide text-abyss" : "bg-deep text-ink",
           )}
         >
           {badge}

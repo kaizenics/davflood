@@ -91,8 +91,8 @@ export function ScenarioCompare({
   }, [at]);
 
   return (
-    <div className="border-hairline/60 mt-3 border-t pt-3">
-      <p className="text-ink-dim text-[10px] font-semibold tracking-[0.13em] uppercase">
+    <div className="mt-5">
+      <p className="text-ink-dim text-[12px] font-semibold">
         This spot in every storm
       </p>
 
@@ -101,7 +101,7 @@ export function ScenarioCompare({
           <li
             key={row.years}
             className={`flex items-baseline gap-2 rounded-lg px-1.5 py-1 ${
-              row.years === active ? "bg-raised/60" : ""
+              row.years === active ? "bg-raised" : ""
             }`}
           >
             <span className="text-ink min-w-0 flex-1 text-[11.5px] font-medium">

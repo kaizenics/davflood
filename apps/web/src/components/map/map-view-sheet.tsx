@@ -49,7 +49,7 @@ export function MapViewSheet({ open, onClose, ...controls }: Props) {
         // rendered rather than mounted on open so it can animate both ways;
         // inert while closed so it cannot be tabbed into behind the map
         inert={!open}
-        className="nf-viewsheet border-hairline bg-deep/95 fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+        className="nf-viewsheet bg-deep/95 fixed inset-x-0 bottom-0 z-40 rounded-t-2xl px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-ink text-[13px] font-semibold">Map view</h2>

@@ -134,8 +134,8 @@ export function MapLegends({
         }}
         aria-expanded={open}
         aria-label={open ? "Hide the map key" : "Show the map key"}
-        className={`border-hairline flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold shadow-lg backdrop-blur transition ${
-          open ? "bg-tide text-abyss" : "bg-abyss/90 text-ink hover:border-tide"
+        className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold shadow-lg backdrop-blur transition ${
+          open ? "bg-tide text-abyss" : "bg-deep/95 text-ink hover:bg-raised"
         }`}
       >
         {open ? (

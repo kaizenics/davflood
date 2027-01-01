@@ -26,18 +26,15 @@ import { useRiver } from "@/components/map/river-panel";
 
 const TONE = {
   alert: {
-    bar: "bg-haz-high",
-    wash: "from-haz-high/14",
+    wash: "bg-haz-high/14",
     icon: "text-haz-high bg-haz-high/14",
   },
   watch: {
-    bar: "bg-haz-med",
-    wash: "from-haz-med/12",
+    wash: "bg-haz-med/12",
     icon: "text-haz-med bg-haz-med/14",
   },
   calm: {
-    bar: "bg-tide",
-    wash: "from-tide/10",
+    wash: "bg-tide/10",
     icon: "text-tide bg-tide/12",
   },
 } as const;
@@ -70,11 +67,8 @@ export function FloodOutlook({ place, scenario }: Props) {
       /* polite, never assertive: this is a forecast joining a model, and
          interrupting a screen reader mid-sentence would overstate it */
       aria-live="polite"
-      className={`border-hairline/60 relative overflow-hidden border-b bg-gradient-to-r to-transparent py-3.5 pr-4 pl-5 ${tone.wash}`}
+      className={`py-3.5 pr-4 pl-5 ${tone.wash}`}
     >
-      {/* the tone as an edge rather than a box: it colours the warning without
-          turning the whole card into one */}
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${tone.bar}`} aria-hidden="true" />
       <p className="flex gap-3">
         <span
           className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}

@@ -25,12 +25,6 @@ export const hazardBg: Record<HazardId, string> = {
   high: "bg-haz-high",
 };
 
-export const hazardBorder: Record<HazardId, string> = {
-  low: "border-haz-low",
-  medium: "border-haz-med",
-  high: "border-haz-high",
-};
-
 /**
  * The same arrangement for the landslide ramp.
  *

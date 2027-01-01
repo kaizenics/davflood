@@ -6,7 +6,7 @@ import { fill } from "@davflood/hazard/strings";
 import { House, MapPin, X } from "lucide-react";
 import { useMemo } from "react";
 
-import { hazardBg, hazardText } from "@/lib/hazard-classes";
+import { hazardText } from "@/lib/hazard-classes";
 import { useStrings } from "@/lib/locale";
 import { useSavedPlace } from "@/lib/saved-place";
 
@@ -45,17 +45,10 @@ export function SavedPlaceCard({
   return (
     <section
       aria-label={t.place.title}
-      className="border-hairline/60 relative border-t px-5 py-4"
+      className="px-5 py-4"
     >
-      {zone && (
-        <span
-          className={`${hazardBg[zone.hazard]} absolute top-0 bottom-0 left-0 w-[3px]`}
-          aria-hidden="true"
-        />
-      )}
-
       <div className="flex items-baseline gap-2">
-        <p className="text-ink-dim text-[10px] font-semibold tracking-[0.13em] uppercase">
+        <p className="text-ink-dim text-[12px] font-semibold">
           {t.place.title}
         </p>
         <button
@@ -112,7 +105,7 @@ export function SavedPlaceCard({
       <button
         type="button"
         onClick={() => onShow(place)}
-        className="border-hairline text-ink-dim hover:text-ink hover:border-tide rounded-pill mt-3 flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-medium transition"
+        className="bg-raised text-ink-dim hover:text-ink hover:bg-lifted rounded-pill mt-3 flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition"
       >
         <MapPin className="size-3.5" aria-hidden="true" />
         {t.place.show}
